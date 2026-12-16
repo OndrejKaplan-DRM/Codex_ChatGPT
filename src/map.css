@@ -1,0 +1,294 @@
+.orrery {
+  --om-edge: clamp(24px, 4vw, 72px);
+  --om-top: clamp(12px, 3vh, 32px);
+  --om-bottom: max(var(--om-top), env(safe-area-inset-bottom));
+  --om-accent: #9bdaff;
+  --om-muted: #a7b6c8;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f5f8ff;
+  font-size: 14px;
+  line-height: 1.4;
+  color-scheme: dark;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.orrery[hidden], .orrery [hidden] { display: none !important }
+.orrery *, .orrery *::after, .orrery *::before { box-sizing: border-box }
+.orrery button, .orrery .om-speed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0;
+  margin: 0;
+  transition: background-color .18s, color .18s;
+}
+.orrery button:hover, .orrery .om-speed:hover { background-color: #b6d7ff19 }
+.orrery button:disabled { opacity: .4; pointer-events: none }
+.orrery button:focus-visible, .orrery .om-speed:focus-within { outline: 2px solid var(--om-accent); outline-offset: 3px }
+.orrery svg { flex: none; width: 18px; height: 18px; stroke-width: 1.7 }
+.orrery .om-glass, .orrery .om-tilt {
+  background: linear-gradient(140deg, #26304483, #0d142289), #080e17a1;
+  border: 1px solid #e6efff27;
+  border-radius: 40px;
+  box-shadow: inset 0 1px 0 #ffffff08, 0 10px 24px #02071230;
+  backdrop-filter: blur(18px);
+}
+
+/* Orbital paths are painted in the canvas. Each body is a keyboard-accessible control. */
+.orrery .om-space, .orrery canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.orrery .om-space { cursor: grab; touch-action: none; outline: 0 }
+.orrery .om-space.is-moving, .orrery .om-space.is-moving * { cursor: grabbing }
+.orrery .om-space:focus-visible { box-shadow: inset 0 0 0 1px var(--om-accent) }
+.orrery .om-body, .orrery .om-body:hover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: transparent;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow: 0 1px 5px #000, 0 0 7px #000, 0 0 4px #000;
+  letter-spacing: .01em;
+  outline-offset: 5px;
+  overflow: visible;
+}
+.orrery .om-body img {
+  flex: none;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px #83bbff18);
+  transition: filter .2s ease;
+}
+.orrery .om-body:first-of-type img {
+  filter: drop-shadow(0 0 15px #ffae4999) drop-shadow(0 0 54px #f3983ca1);
+}
+.orrery .om-body span { position: absolute; left: 50%; top: 50%; padding: 4px 5px; line-height: 1.32 }
+.orrery .om-body.is-lit { z-index: 1; color: var(--om-accent) }
+.orrery .om-body.is-lit img { filter: drop-shadow(0 0 14px #bde8ff77) }
+.orrery .om-body:first-of-type.is-lit { color: #ffce90 }
+.orrery .om-body:first-of-type.is-lit img { filter: drop-shadow(0 0 16px #fcb15c) drop-shadow(0 0 72px #ff9a29bf) }
+.orrery .om-body small {
+  display: none;
+  position: absolute;
+  top: 90%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font: 400 11px/1.5 'IBM Plex Mono', monospace;
+  background: #070c18ad;
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+.orrery .om-body.is-lit small:not(:empty) { display: block }
+
+/* View controls */
+.orrery .om-tools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  top: var(--om-top);
+  left: var(--om-edge);
+  z-index: 4;
+}
+.orrery .om-scale { display: flex; padding: 4px }
+.orrery .om-scale button {
+  color: var(--om-muted);
+  font-size: 13px;
+  min-height: 36px;
+  padding-inline: 16px;
+}
+.orrery .om-scale [aria-pressed=true] {
+  background: #d3e8ff1b;
+  box-shadow: inset 0 0 0 1px #e0efff20;
+  color: #fff;
+}
+.orrery .om-help, .orrery .om-close { width: 36px; height: 36px; color: var(--om-muted) }
+.orrery .om-help:hover, .orrery .om-close:hover { color: white }
+.orrery .om-tilt {
+  position: absolute;
+  top: var(--om-top);
+  right: var(--om-edge);
+  padding: 0 18px;
+  height: 46px;
+  font-size: 13px;
+  z-index: 3;
+}
+.orrery .om-zoom {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  right: var(--om-edge);
+  bottom: var(--om-bottom);
+  z-index: 3;
+  padding: 4px;
+}
+.orrery .om-zoom button { width: 38px; height: 40px }
+.orrery .om-zoom svg { width: 19px; height: 19px }
+.orrery .om-ruler {
+  position: absolute;
+  bottom: calc(var(--om-bottom) + 10px);
+  left: var(--om-edge);
+  font: 400 11px/1.5 'IBM Plex Mono', monospace;
+  color: #d3e6fa;
+  pointer-events: none;
+}
+.orrery .om-ruler span { display: block; text-align: center; white-space: nowrap }
+.orrery .om-ruler span::after {
+  content: '';
+  display: block;
+  border: 1px solid #d3e6fa99;
+  border-top: 0;
+  height: 5px;
+  margin-bottom: 6px;
+}
+.orrery .om-ruler small { font: 500 11px/1.4 'Manrope Variable', sans-serif; color: var(--om-muted) }
+
+/* Time simulation */
+.orrery .om-time {
+  position: absolute;
+  left: 50%;
+  bottom: var(--om-bottom);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  z-index: 4;
+}
+.orrery .om-time i { width: 1px; height: 27px; background: #e6efff26; margin-inline: 3px }
+.orrery .om-time .om-date {
+  min-width: 141px;
+  padding: 3px 12px;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.orrery .om-date svg { width: 20px; height: 20px; color: var(--om-accent) }
+.orrery .om-date b { font-size: 14px; font-weight: 650 }
+.orrery .om-date small { display: block; font: 400 11px/1.4 'IBM Plex Mono', monospace; color: var(--om-muted); margin-top: 2px }
+.orrery .om-playback { display: flex; align-items: center; gap: 1px }
+.orrery .om-playback button { width: 37px; height: 37px }
+.orrery .om-playback .om-play {
+  color: #0c1625;
+  background: #e8f4ff;
+  width: 44px;
+  height: 44px;
+}
+.orrery .om-play:hover { background: var(--om-accent) }
+.orrery .om-play svg { width: 18px; height: 18px; fill: currentColor }
+.orrery .om-speed {
+  position: relative;
+  min-width: 105px;
+  padding: 12px 8px;
+  gap: 7px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.orrery .om-speed svg { width: 15px }
+.orrery .om-speed select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.orrery .om-today { font-size: 13px; padding: 12px; color: #dbe8f9 }
+.orrery .om-today svg { width: 16px; height: 16px }
+
+/* Contextual popovers */
+.orrery .om-notes, .orrery .om-picker {
+  position: absolute;
+  left: 0;
+  z-index: 5;
+  padding: 22px;
+  border-radius: 20px;
+  background-color: #080f1bee;
+  user-select: text;
+}
+.orrery .om-close { position: absolute; right: 9px; top: 9px }
+.orrery .om-notes {
+  top: calc(100% + 10px);
+  width: min(358px, 100vw - 2 * var(--om-edge));
+  max-height: calc(100dvh - 260px);
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.orrery .om-notes strong { font-size: 16px }
+.orrery .om-notes p { margin: 13px 0; color: #d9e3f2 }
+.orrery .om-notes small { display: block; color: var(--om-muted); font-size: 12px }
+.orrery .om-picker { bottom: calc(100% + 12px); width: min(300px, 91vw); font-size: 14px; font-weight: 600 }
+.orrery .om-picker input {
+  display: block;
+  background: #2230437a;
+  border: 1px solid #b1dbff36;
+  border-radius: 9px;
+  font: 400 14px/1.5 'IBM Plex Mono', monospace;
+  color: white;
+  padding: 9px;
+  margin-block: 14px;
+  min-width: 0;
+  width: 100%;
+}
+.orrery .om-picker button[type=submit] {
+  padding: 10px 18px;
+  color: #0a1628;
+  background: var(--om-accent);
+}
+
+@media (max-width: 780px) {
+  .orrery .om-zoom { bottom: calc(var(--om-bottom) + 70px) }
+  .orrery .om-body { font-size: 12px }
+}
+@media (max-width: 920px) {
+  .orrery .om-ruler { bottom: calc(var(--om-bottom) + 74px) }
+}
+@media (max-width: 630px), (max-height: 530px) {
+  .orrery { --om-edge: 14px; --om-top: 10px }
+  .orrery .om-tilt { padding: 0 10px; height: 40px; font-size: 12px; gap: 6px }
+  .orrery .om-tools { gap: 0 }
+  .orrery .om-scale button { min-height: 30px; padding-inline: 11px; font-size: 12px }
+  .orrery .om-zoom { bottom: calc(var(--om-bottom) + 68px); flex-direction: row; padding: 2px }
+  .orrery .om-zoom button { width: 35px; height: 34px }
+  .orrery .om-time { padding: 6px; gap: 2px }
+  .orrery .om-time i { display: none }
+  .orrery .om-time .om-date { min-width: 97px; padding: 5px; text-align: center }
+  .orrery .om-date b { font-size: 12px }
+  .orrery .om-date small { font-size: 10px }
+  .orrery .om-date svg, .orrery .om-today span { display: none }
+  .orrery .om-playback button { width: 30px; height: 32px }
+  .orrery .om-playback .om-play { width: 38px; height: 38px }
+  .orrery .om-speed { min-width: 87px; font-size: 12px; padding-inline: 4px; gap: 3px }
+  .orrery .om-today { width: 32px; height: 32px; padding: 0 }
+}
+@media (max-width: 365px) {
+  .orrery .om-tilt span { display: none }
+  .orrery .om-playback button { width: 24px }
+  .orrery .om-time .om-date { min-width: 84px }
+  .orrery .om-speed { min-width: 79px; padding-inline: 1px; font-size: 11px }
+  .orrery .om-today { width: 28px }
+}
+@media (max-height: 530px) {
+  .orrery .om-notes { max-height: 56dvh }
+  .orrery .om-zoom { bottom: var(--om-bottom); flex-direction: column }
+  .orrery .om-body { font-size: 11px }
+}

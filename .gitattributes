@@ -1,0 +1,5 @@
+* text=auto
+Orbita.html text eol=lf linguist-generated=true -diff
+*.jpg binary
+*.webp binary
+*.png binary

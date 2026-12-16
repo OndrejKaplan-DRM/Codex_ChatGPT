@@ -1,0 +1,331 @@
+.cmp {
+  --cp-accent: #9bdaff;
+  --cp-dim: #b6c4d6;
+  --cp-gap: clamp(12px, 2.4vh, 30px);
+  --cp-row: clamp(36px, 5vh, 58px);
+  --cp-column: 44%;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  color: #f5f8ff;
+  color-scheme: dark;
+  font-size: 15px;
+  line-height: 1.4;
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+.cmp[hidden], .cmp [hidden] { display: none !important }
+.cmp *, .cmp *::before, .cmp *::after { box-sizing: border-box }
+.cmp button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .18s, color .18s, border-color .18s;
+}
+.cmp button:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 3px }
+.cmp svg { flex: none; width: 18px; height: 18px; stroke-width: 1.7 }
+.cmp .cmp-layout {
+  margin: auto;
+  width: min(94%, 1410px);
+  height: 100%;
+  display: grid;
+  padding: var(--cp-gap) 0 max(var(--cp-gap), env(safe-area-inset-bottom));
+  grid-template-rows: auto minmax(210px, 1fr) auto auto;
+}
+.cmp .cmp-tools, .cmp .cmp-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+.cmp .cmp-tools { z-index: 4 }
+.cmp .cmp-selector {
+  width: var(--cp-column);
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+.cmp .cmp-options, .cmp .cmp-pick, .cmp .cmp-swap {
+  background: linear-gradient(140deg, #26304483, #0d142289), #080e17a1;
+  border: 1px solid #e6efff27;
+  box-shadow: inset 0 1px 0 #ffffff08, 0 10px 24px #02071230;
+  backdrop-filter: blur(18px);
+}
+.cmp .cmp-pick { height: 50px; width: 206px; gap: 12px; padding: 0 20px 0 12px; font-size: 17px }
+.cmp .cmp-pick img { width: 36px }
+.cmp .cmp-pick svg { margin-left: auto; color: var(--cp-dim); transition: transform .18s }
+.cmp .cmp-pick[aria-expanded=true] svg { transform: rotate(180deg) }
+.cmp .cmp-swap { height: 44px; width: 44px; color: var(--cp-dim) }
+.cmp .cmp-pick:hover, .cmp .cmp-swap:hover, .cmp .cmp-pick[aria-expanded=true] {
+  background-color: #3a526a66;
+  border-color: #cde8ff55;
+  color: white;
+}
+.cmp .cmp-options {
+  position: absolute;
+  top: calc(100% + 8px);
+  width: 206px;
+  border-radius: 22px;
+  padding: 6px;
+  background-color: #080f1bee;
+  max-height: min(54dvh, 452px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.cmp .cmp-options button { width: 100%; padding: 6px 12px; font-size: 14px; gap: 11px; justify-content: flex-start }
+.cmp .cmp-options img { width: 30px }
+.cmp .cmp-options svg { margin-left: auto; color: var(--cp-accent); width: 16px }
+.cmp .cmp-options [aria-selected=false] svg { visibility: hidden }
+.cmp .cmp-options button:focus, .cmp .cmp-options button:hover { background-color: #afdbff20; outline: 0 }
+.cmp .cmp-options button[aria-selected=true] { color: var(--cp-accent) }
+
+/* Both rendered discs use the same physical scale, centred under their selectors. */
+.cmp .cmp-stage { margin: 10px 0 var(--cp-gap) }
+.cmp .cmp-world {
+  width: var(--cp-column);
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 32px;
+  grid-template-columns: 100%;
+  border-radius: 20px;
+}
+.cmp .cmp-sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  pointer-events: none;
+}
+.cmp .cmp-sky > img {
+  display: block;
+  position: absolute;
+  width: 400px;
+  max-width: none;
+  height: auto;
+  top: 50%;
+  left: 50%;
+  transform-origin: center;
+  transition: transform .4s cubic-bezier(.22,.8,.25,1);
+}
+.cmp [data-body=sun] .cmp-sky img { mask-image: radial-gradient(circle closest-side, #000 84%, transparent 100%) }
+.cmp [data-body=sun] .cmp-sky::before {
+  position: absolute;
+  content: '';
+  border-radius: 50%;
+  width: var(--diameter);
+  height: var(--diameter);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 54px #f3983ca1;
+}
+.cmp [data-body=uranus] .cmp-sky img { mask-image: radial-gradient(circle closest-side, #000 84%, transparent 94%) }
+.cmp .cmp-tiny .cmp-sky::before, .cmp .cmp-tiny .cmp-sky::after {
+  content: '';
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  left: 50%;
+  top: 50%;
+  border: 1px solid #9bdaff65;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 28px #81bfff1a;
+}
+.cmp .cmp-tiny .cmp-sky::before { width: 74px; height: 74px; border-style: dashed; opacity: .48; background: #020711b3 }
+.cmp .cmp-sky:has(.cmp-lens:not([hidden]))::before { width: 44px; height: 44px }
+.cmp .cmp-sky:has(.cmp-lens:not([hidden]))::after { width: 30px; height: 30px }
+.cmp .cmp-lens {
+  --offset: clamp(48px, 12vw, 86px);
+  position: absolute;
+  top: 50%;
+  left: calc(50% - var(--offset));
+  transform: translate(-50%,-50%);
+  width: 42px;
+  height: 42px;
+  border: 1px solid #9bdaff65;
+  background: #060c17;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.cmp .cmp-lens::before {
+  content: '';
+  position: absolute;
+  left: 100%;
+  width: calc(var(--offset) - 42px);
+  height: 1px;
+  background: #9bdaff65;
+}
+.cmp .cmp-world:nth-child(2) .cmp-lens { left: calc(50% + var(--offset)) }
+.cmp .cmp-world:nth-child(2) .cmp-lens::before { left: auto; right: 100% }
+.cmp .cmp-lens span { position: absolute; top: calc(100% + 6px); color: var(--cp-dim); font-size: 11px }
+.cmp .cmp-link { display: inline-flex; gap: 6px; align-items: center; justify-self: center; color: var(--cp-dim); font-size: 13px }
+.cmp .cmp-link svg { color: var(--cp-accent); width: 15px; transition: translate .2s }
+.cmp .cmp-world:hover .cmp-link { color: white }
+.cmp .cmp-world:hover .cmp-link svg { translate: 2px -2px }
+.cmp .cmp-readout {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 16px);
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  text-shadow: 0 1px 10px #020711;
+}
+.cmp .cmp-result > span { display: block; font-size: 14px; color: #c8d6e5; font-weight: 600 }
+.cmp .cmp-result i { margin-inline: 5px; font-style: normal; color: #7d9bb8 }
+.cmp .cmp-result strong {
+  display: block;
+  font-size: clamp(36px, 4vw, 65px);
+  font-weight: 530;
+  letter-spacing: -.05em;
+  line-height: 1.23;
+  margin: 4px 0;
+  color: white;
+}
+.cmp .cmp-result .cmp-long { font-size: clamp(27px, 3.2vw, 48px) }
+.cmp .cmp-result small { color: var(--cp-accent); font-weight: 470; margin-left: 4px; font-size: .85em }
+.cmp .cmp-measure { display: flex; align-items: center; justify-content: center }
+.cmp .cmp-measure span { font-size: 14px; font-weight: 600; min-width: 92px; color: var(--cp-accent) }
+.cmp .cmp-measure button { width: 36px; height: 36px; color: var(--cp-dim) }
+.cmp .cmp-measure button:hover { background: #b6d7ff19; color: #fff }
+
+/* Lines run outward from the centre in proportion to each value. */
+.cmp .cmp-data { display: grid; gap: 1px; border-top: 1px solid #d6e8ff21; padding-top: 10px }
+.cmp .cmp-stat {
+  width: 100%;
+  display: grid;
+  height: var(--cp-row);
+  grid-template-columns: 1fr 14% 188px 14% 1fr;
+  border-radius: 12px;
+  padding: 0 8%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+.cmp .cmp-stat b { color: var(--cp-dim); font-size: 14px; font-weight: 500 }
+.cmp .cmp-stat sup { font-size: .72em }
+.cmp .cmp-stat i {
+  display: block;
+  border-radius: 99px;
+  height: 3px;
+  background: linear-gradient(90deg, #8ca2bc 0 var(--part), #8097b136 var(--part));
+}
+.cmp .cmp-stat i:first-of-type { transform: scaleX(-1) }
+.cmp .cmp-stat:hover { background: #b6d7ff0b }
+.cmp .cmp-stat[aria-pressed=true] { background: #95cdff12; color: #e9f6ff }
+.cmp .cmp-stat[aria-pressed=true] b { color: var(--cp-accent); font-weight: 650 }
+.cmp .cmp-stat[aria-pressed=true] i { background: linear-gradient(90deg, var(--cp-accent) 0 var(--part), #8097b136 var(--part)) }
+.cmp .cmp-note { margin: 14px auto 0; color: #99adbf; text-align: center; font-size: 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)) }
+
+@media (max-width: 970px) {
+  .cmp { --cp-column: 40% }
+  .cmp .cmp-stat { grid-template-columns: 1fr 12% 152px 12% 1fr; padding-inline: 3% }
+  .cmp .cmp-layout { width: 96% }
+}
+@media (max-width: 760px) {
+  .cmp { --cp-column: 47%; --cp-gap: 12px; --cp-row: clamp(34px, 5vh, 44px) }
+  .cmp .cmp-layout { width: min(95%, 660px); grid-template-rows: auto minmax(245px, 1fr) auto auto }
+  .cmp .cmp-stage { margin-block: 4px var(--cp-gap); padding-bottom: 90px }
+  .cmp .cmp-readout { bottom: 0; top: auto; transform: translateX(-50%) }
+  .cmp .cmp-result > span { font-size: 12px }
+  .cmp .cmp-result strong { font-size: 31px; margin: 0; line-height: 1.1 }
+  .cmp .cmp-result small { margin-left: 1px }
+  .cmp .cmp-measure button { height: 33px; width: 41px }
+  .cmp .cmp-measure span { font-size: 13px }
+  .cmp .cmp-world { grid-template-rows: minmax(0, 1fr) 32px }
+  .cmp .cmp-link { font-size: 12px }
+  .cmp .cmp-selector { width: 41% }
+  .cmp .cmp-pick { width: 100%; max-width: 174px; height: 43px; padding: 0 12px 0 7px; font-size: 14px; gap: 6px }
+  .cmp .cmp-pick img { width: 30px }
+  .cmp .cmp-swap { height: 38px; width: 38px }
+  .cmp .cmp-options { width: min(190px, 50vw) }
+  .cmp .cmp-selector:first-child .cmp-options { left: 0 }
+  .cmp .cmp-selector:last-child .cmp-options { right: 0 }
+  .cmp .cmp-stat { grid-template-columns: 1fr 9% 116px 9% 1fr; padding-inline: 0; font-size: 14px }
+  .cmp .cmp-stat b { font-size: 13px }
+  .cmp .cmp-data { padding-top: 6px }
+  .cmp .cmp-note { margin-top: 10px; font-size: 11px; max-width: 440px; padding-inline: 10px }
+}
+@media (max-width: 520px) {
+  .cmp .cmp-stat { grid-template-columns: 1fr 27% 1fr; grid-template-rows: 1fr auto; padding-block: 2px 6px; font-size: 13px }
+  .cmp .cmp-stat b { grid-column: 2; grid-row: 1 / 3; font-size: 12px }
+  .cmp .cmp-stat i { height: 2px; margin-inline: 17%; grid-row: 2 }
+}
+@media (max-width: 360px) {
+  .cmp .cmp-stat { font-size: 12px }
+  .cmp .cmp-stat b { font-size: 11px }
+  .cmp .cmp-pick { padding-inline: 3px 8px; gap: 3px; font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp .cmp-sky img, .cmp .cmp-link svg { transition: none }
+}
+@media (min-width: 630px) and (max-height: 555px) {
+  .cmp { --cp-column: 48%; --cp-gap: 8px; --cp-row: clamp(32px, 9.3dvh, 46px) }
+  .cmp .cmp-layout {
+    width: 97%;
+    column-gap: 2%;
+    grid-template-columns: 43% 55%;
+    grid-template-rows: auto minmax(205px, 1fr);
+    align-content: center;
+  }
+  .cmp .cmp-tools { grid-column: 1; grid-row: 1 }
+  .cmp .cmp-stage { grid-column: 1; grid-row: 2; padding-bottom: 82px; margin: 3px 0 }
+  .cmp .cmp-world { grid-template-rows: minmax(0, 1fr) 26px }
+  .cmp .cmp-link { font-size: 11px }
+  .cmp .cmp-selector { width: 42% }
+  .cmp .cmp-pick { height: 36px; width: min(100%, 180px); gap: 5px; font-size: 12px; padding: 0 7px }
+  .cmp .cmp-pick img { width: 22px }
+  .cmp .cmp-swap { width: 32px; height: 32px }
+  .cmp .cmp-options { width: 150px }
+  .cmp .cmp-selector:first-child .cmp-options { left: 0 }
+  .cmp .cmp-selector:last-child .cmp-options { right: 0 }
+  .cmp .cmp-options button { font-size: 12px; gap: 6px; padding: 3px 9px }
+  .cmp .cmp-readout { bottom: 0; top: auto; transform: translateX(-50%) }
+  .cmp .cmp-result > span { font-size: 12px }
+  .cmp .cmp-result strong { font-size: 29px; margin: 0; line-height: 1.1 }
+  .cmp .cmp-measure button { height: 32px; width: 38px }
+  .cmp .cmp-measure span { font-size: 12px }
+  .cmp .cmp-lens { --offset: 48px }
+  .cmp .cmp-lens span { font-size: 10px }
+  .cmp .cmp-data {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    border-top: 0;
+    padding: 0 0 47px;
+    align-content: center;
+  }
+  .cmp .cmp-stat {
+    grid-template-columns: 1fr 27% 1fr;
+    grid-template-rows: 1fr auto;
+    padding: 1px 0 5px;
+    font-size: 12px;
+  }
+  .cmp .cmp-stat b { grid-column: 2; grid-row: 1 / 3; font-size: 12px }
+  .cmp .cmp-stat i { height: 2px; margin-inline: 17%; grid-row: 2 }
+  .cmp .cmp-note {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    font-size: 11px;
+    min-height: 42px;
+    margin: 0;
+    padding: 1px;
+    text-wrap: balance;
+  }
+}
