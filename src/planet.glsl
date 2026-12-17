@@ -63,6 +63,8 @@ vec3 atmosphereTint() {
     if (body==3) return vec3(.24,.57,1.);
     if (body==4) return vec3(.63,.39,.29);
     if (body==1) return vec3(.03);
+    if (body==21) return vec3(.96,.55,.18); // Titan
+    if (body>8) return vec3(.015);
     if (body>6) return vec3(.35,.68,1.);
     return vec3(.89,.76,.58);
 }
@@ -114,6 +116,7 @@ void main(){
             }
             if(body==8) base=mix(base,vec3(.34,.61,.78),.27);
             if(body==2) base*=vec3(1.1,.98,.85);
+            if(body==29) base*=1.33; // Exposure for the low-brightness Charon albedo map.
             if(body==1) base*=1.24;
             float day=pow(smoothstep(-.072,1.,ndl),.36);
             float shade=1.;
@@ -141,6 +144,7 @@ void main(){
         float d=max(0.,limb);
         float lit=smoothstep(-.56,.81, dot(normalize(xy),light.xy));
         glow=(.06*exp(-d*11.)+.42*exp(-d*137.))*lit;
+        if(body==21) glow+=.45*exp(-d*50.)*lit;
         if(body==3) glow+=.56*exp(-d*64.)*lit;
         if(body==0){
             float azimuth=atan(xy.y,xy.x);

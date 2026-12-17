@@ -1,6 +1,6 @@
 import { asset } from './assets.js'
 import { ArrowLeftRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, createElement } from 'lucide'
-import { bodies } from './bodies.js'
+import { worlds as bodies } from './worlds.js'
 import './compare.css'
 
 const icon = node => createElement(node, { 'aria-hidden': 'true' }).outerHTML
@@ -13,7 +13,7 @@ const exponential = (value, units) => {
 const volume = body => Math.PI / 6 * body.diameter ** 3 // km³
 const metrics = [
   {
-    label: 'Průměr', value: b => b.diameter, format: v => fmt(v) + ' km',
+    label: 'Průměr', value: b => b.diameter, format: v => fmt(v,4) + ' km',
     note: 'Střední průměr odpovídá kouli se stejným objemem. Prstence se do něj nepočítají.',
   },
   {
@@ -25,20 +25,20 @@ const metrics = [
     note: 'Porovnáváme hmotnost samotných těles bez jejich měsíců.',
   },
   {
-    label: 'Hustota', value: b => b.mass / volume(b) / 1e12, format: v => fmt(v, 3) + ' g/cm³',
+    label: 'Hustota', value: b => b.mass == null ? null : b.mass / volume(b) / 1e12, format: v => fmt(v, 3) + ' g/cm³',
     note: 'Průměrnou hustotu získáme dělením hmotnosti objemem. Pro srovnání má voda hustotu přibližně 1 g/cm³.',
   },
   {
-    label: 'Gravitace', value: b => b.gravity, format: v => fmt(v) + ' m/s²',
-    note: 'Jde o gravitační zrychlení na rovníku bez odstředivého účinku rotace.',
+    label: 'Gravitace', value: b => b.gravity, format: v => short(v) + ' m/s²',
+    note: 'U malých těles a měsíců počítáme gravitační zrychlení na povrchu koule. Vliv rotace vynecháváme.',
   },
   {
-    label: 'Doba rotace', value: b => Math.abs(b.rotation), format: v => fmt(v) + ' h',
-    note: 'Jedno otočení vůči hvězdám v pozemských hodinách. U Slunce záleží na šířce, zde počítáme s 16°.',
+    label: 'Doba rotace', value: b => b.rotation == null ? null : Math.abs(b.rotation), format: v => fmt(v) + ' h',
+    note: 'Jedno otočení v pozemských hodinách. U malých těles je perioda orientační. U Slunce záleží na šířce, zde počítáme s 16°.',
   },
   {
     label: 'Doba oběhu', value: b => b.period, format: v => fmt(v) + ' d',
-    note: 'Jeden oběh kolem Slunce vůči hvězdám v pozemských dnech.',
+    note: 'Oběh v pozemských dnech. U měsíců kolem mateřského tělesa, u ostatních kolem Slunce.',
   },
 ]
 
@@ -46,7 +46,7 @@ const metrics = [
 // radii for flattening to preserve the same km/pixel across both oblate bodies.
 const polarRatios = [1, 1, 1, .99665, .9941, .9351, .902, .977, .983]
 function geometry(index) {
-  const equator = bodies[index].diameter / Math.cbrt(polarRatios[index])
+  const equator = bodies[index].diameter / Math.cbrt(polarRatios[index] ?? 1)
   const pixel = equator / (index === 6 ? 960 : 1120)
   return { equator, width: pixel * (index === 6 ? 2200 : index === 7 ? 2500 : 1360), height: pixel * (index === 7 ? 2500 : 1360) }
 }
@@ -135,9 +135,9 @@ export function createCompare(container, { onSelect }) {
   }
   new ResizeObserver(resize).observe(field)
 
-  function measure(next) {
+  function measure(next, direction=1) {
     metric = (next + metrics.length) % metrics.length
-    if (rows[metric].hidden) metric = next < 0 ? metrics.length - 2 : 0
+    while (rows[metric].hidden) metric = (metric + metrics.length + direction) % metrics.length
     rows.forEach((row, i) => row.setAttribute('aria-pressed', metric === i))
     const { label, note, value } = metrics[metric]
     const [big, small] = pair.map(i => bodies[i]).sort((a, b) => value(b) - value(a))
@@ -235,7 +235,7 @@ export function createCompare(container, { onSelect }) {
     pair.reverse()
     paint()
   })
-  all('.cmp-measure button').forEach((button, i) => button.addEventListener('click', () => measure(metric + (i ? 1 : -1))))
+  all('.cmp-measure button').forEach((button, i) => button.addEventListener('click', () => measure(metric + (i ? 1 : -1), i ? 1 : -1)))
   rows.forEach((row, i) => row.addEventListener('click', () => measure(i)))
   return {
     show(index) {

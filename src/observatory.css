@@ -1,0 +1,146 @@
+.observatory {
+  position:absolute; inset:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  padding:12px var(--edge) var(--bottom); gap:clamp(10px,2vh,23px);
+  font-size:14px; --ob-bg:linear-gradient(125deg,#182637da,#0b1421ee); --ob-line:1px solid #cadaff29;
+  background:radial-gradient(ellipse at 34% 50%,#08132981,transparent 65%);
+}
+.observatory :is(button,input,select) {min-height:36px;border-radius:12px;gap:7px;accent-color:var(--blue)}
+.observatory button {padding:0 10px}
+.observatory button:hover:not(:disabled) {background:#9cd5ff1c;color:white}
+.observatory button[aria-pressed=true],.observatory [data-obs=play],.observatory [data-obs=open] {color:#071429;background:var(--blue);font-weight:750}
+.observatory :is(button[aria-pressed=true],[data-obs=play],[data-obs=open]):hover:not(:disabled) {background:#c9ebff;color:#020810}
+.observatory select,.observatory input:not([type=checkbox],[type=range]) {border:var(--ob-line);background:#0b1524dd;padding:0 10px}
+.observatory select {cursor:pointer}
+.observatory :is(select,input):focus-visible {outline:1px solid var(--blue);outline-offset:2px}
+.ob-head,.ob-place,.ob-modes,.ob-main,.ob-zoom,.ob-controls,.ob-clock,.ob-time,.ob-paging,.ob-layers,.ob-presets,.ob-rise,.ob-find {display:flex;align-items:center;gap:8px}
+.ob-head,.ob-paging,.ob-layers,.ob-rise {justify-content:space-between}
+.ob-modes,.ob-time,.ob-panel,.ob-zoom {background:var(--ob-bg);border:var(--ob-line);border-radius:16px}
+.ob-modes {padding:4px;gap:3px}
+.ob-modes button {padding:0 clamp(12px,1.3vw,24px)}
+.ob-place {color:var(--blue)}
+.ob-place select {min-width:125px;color:white}
+.ob-coords {font:12px var(--mono);color:var(--muted);white-space:pre}
+.ob-main {align-items:stretch;min-height:0;gap:clamp(16px,2.5vw,36px)}
+.ob-panel {padding:clamp(16px,2.5vh,30px);width:clamp(345px,28vw,440px);overflow:auto;scrollbar-width:thin;scrollbar-color:#668198 transparent}
+.ob-view {position:relative;flex:1;min-width:0}
+.ob-view canvas {position:absolute;width:100%;height:100%;touch-action:none;user-select:none;outline-offset:-2px}
+.ob-zoom {position:absolute;left:0;top:50%;transform:translateY(-50%);flex-direction:column;gap:3px;padding:3px}
+.ob-status {position:absolute;bottom:2px;left:0;font:12px var(--mono);color:#bfcedd;pointer-events:none;text-shadow:0 1px 5px #010811}
+.ob-find {position:relative}
+.ob-find svg {position:absolute;left:12px;color:var(--muted)}
+.observatory .ob-find input[type=search] {width:100%;padding-left:36px}
+.ob-results {position:absolute;top:100%;left:0;right:0;background:#101d2f;border:var(--ob-line);border-radius:12px;padding:5px;max-height:200px;overflow:auto;z-index:2}
+.ob-results button {display:flex;width:100%;justify-content:space-between}
+.ob-results span {font:11px var(--mono);color:var(--blue)}
+.ob-paging button {border:var(--ob-line)}
+.ob-paging strong {font-weight:620;font-size:15px}
+.ob-kind {display:block;margin:clamp(10px,2.5vh,28px) 0 4px;color:var(--blue);font:11px var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.ob-panel h2 {font-size:clamp(24px,2.1vw,36px);line-height:1.22;letter-spacing:-.04em}
+.ob-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:clamp(12px,2.1vh,28px) 0;border-bottom:var(--ob-line)}
+.ob-stats span {display:block;font-size:12px;color:var(--muted)}
+.ob-stats strong {display:block;font:clamp(16px,1.35vw,22px) var(--mono);margin-top:4px}
+.ob-layers {margin-block:12px}
+.ob-layers label {display:flex;align-items:center;gap:3px;cursor:pointer}
+.ob-layers input[type=checkbox] {min-height:0;width:16px;height:16px}
+.ob-panel p {font-size:13px;color:#cad6e4;line-height:1.55;margin-top:12px}
+.ob-panel p.ob-note {font-size:12px;color:#a8b7cc}
+.ob-panel :is([data-obs=open],.ob-presets,.ob-rise) {width:100%;margin-top:14px}
+.ob-presets button,.ob-rise button {border:var(--ob-line);flex:1;font-size:13px}
+.ob-contacts {margin-top:8px}
+.ob-contacts button {width:100%;display:grid;grid-template-columns:27px 1fr 62px 45px;text-align:left;gap:4px;font-size:12px;padding:4px 6px}
+.ob-contacts b,.ob-contacts time,.ob-contacts em {font:12px var(--mono);color:var(--blue)}
+.ob-contacts em {color:var(--muted);text-align:right}
+.ob-contacts span {white-space:normal}
+.ob-contacts .ob-active {background:#94cfff20}
+.ob-time {gap:clamp(12px,1.7vw,30px);padding:14px 18px}
+.ob-clock {font:13px var(--mono);color:var(--blue)}
+.ob-clock span {white-space:nowrap}
+.ob-clock input[type=date] {width:143px;color:#f0f7ff}
+.ob-controls {gap:4px}
+.ob-controls button {padding:0;width:34px}
+.ob-controls [data-obs=play] {width:38px;border-radius:50%;height:38px;margin-right:6px}
+.ob-controls select {font-size:13px}
+.ob-track {flex:1}
+.ob-track input {width:100%;min-height:20px;margin:0;cursor:ew-resize}
+.ob-track div {display:flex;justify-content:space-between;color:#b9c9de;font:11px var(--mono)}
+.ob-time>button {color:var(--blue);border:var(--ob-line)}
+@media (max-width:1070px){
+  .observatory {padding-inline:20px}
+  .ob-time {gap:10px;padding:10px}
+  .ob-clock svg,.ob-coords {display:none}
+  .ob-status {bottom:0;background:#050f1bd9;padding:5px 8px;border-radius:9px}
+}
+@media (max-width:900px),(max-height:565px) {
+  .observatory {display:flex;flex-direction:column;overflow:auto;gap:12px;padding:10px 14px 18px}
+  .ob-main {display:contents}
+  .ob-view {flex:none;height:clamp(300px,54svh,520px)}
+  .ob-panel {width:100%;order:4;flex:none;overflow:visible}
+  .ob-panel section {max-width:610px;margin:auto}
+  .ob-time {flex-wrap:wrap;justify-content:space-between}
+  .ob-track {flex:1 0 100%;order:-1}
+  .ob-status {font-size:11px}
+  .ob-modes button {padding:0 12px}
+  .ob-zoom {left:0;top:0;transform:none}
+  .ob-panel p {font-size:14px}
+}
+@media (max-width:580px){
+  .observatory {padding:6px 12px 18px;gap:6px;font-size:13px}
+  .ob-head {flex-wrap:wrap}
+  .ob-modes {width:100%}
+  .ob-modes button {padding:0;flex:1}
+  .ob-place {width:100%}
+  .ob-coords {display:inline;margin-left:auto;font-size:11px}
+  .ob-view {height:clamp(270px,44svh,435px)}
+  .ob-zoom {flex-direction:row;gap:0;top:0;padding:0;background:#07101dbd}
+  .ob-zoom button {padding:0;width:32px;min-height:32px}
+  .ob-time {display:grid;grid-template-columns:1fr auto;gap:6px}
+  .ob-track,.ob-clock {grid-column:span 2}
+  .ob-clock {justify-content:space-between}
+  .ob-clock svg {display:block}
+  .ob-clock span {margin-left:auto}
+  .ob-clock input[type=date] {width:134px;min-height:32px}
+  .ob-contacts button {font-size:12px;grid-template-columns:26px 1fr 60px 44px}
+  .ob-controls {gap:1px}
+  .ob-controls select {width:88px;padding:0 5px}
+  .ob-time>button {padding:0 8px}
+}
+.ob-route {flex:1;max-width:425px;min-width:236px;margin:0 12px;text-align:center}
+.ob-route label {color:var(--muted);font:11px var(--mono)}
+.ob-route>div {display:flex;align-items:center}
+.ob-route button {font-size:13px;font-weight:650;min-height:28px;color:var(--blue)}
+.ob-route input {width:100%;margin:0;min-height:20px;cursor:ew-resize}
+.ob-route input.ob-away {opacity:.55}
+.ob-distance {font:12px/1.6 var(--mono);color:var(--blue);margin-top:12px}
+.ob-contacts time {position:relative}
+.ob-contacts time sup {position:absolute;font-size:9px;top:-6px}
+.ob-clock time {white-space:nowrap;color:#c5d5e6}
+@media (min-width:901px) and (max-height:820px) {
+  .ob-panel {padding:16px}
+  .ob-kind {margin-top:12px}
+  .ob-stats {padding:11px 0;gap:12px}
+  .ob-contacts button {min-height:32px}
+  .ob-panel p {margin-top:8px;font-size:12px}
+  .ob-layers {margin-block:10px}
+  .ob-panel :is([data-obs=open],.ob-rise) {margin-top:10px}
+}
+@media (max-width:1190px) {
+  .ob-modes button {font-size:13px;padding:0 8px;gap:5px}
+  .ob-coords {display:none}
+}
+@media (max-width:900px) {
+  .ob-head {flex-wrap:wrap}
+  .ob-route {order:3;flex:1 0 100%;max-width:100%;margin:0}
+  .ob-view canvas {touch-action:pan-y}
+  .ob-view canvas.ob-magnified {touch-action:none}
+}
+@media (max-width:580px) {
+  .ob-coords {display:inline}
+  .ob-modes button {padding:0 5px}
+  .ob-modes button:not([data-obs=sky]) svg {display:none}
+  .ob-clock time {margin-left:3px}
+  .ob-route label {font-size:10px}
+}
+@media (max-width:360px) {
+  .ob-modes button {font-size:12px;padding:0 3px}
+  .ob-coords {font-size:10px}
+}

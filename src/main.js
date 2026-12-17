@@ -3,11 +3,20 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-ext-400.css'
 import './style.css'
 import { createJump } from './jump.js'
-import { bodies } from './bodies.js'
+import { worlds as bodies, indexOf } from './worlds.js'
+import { createCatalog } from './catalog.js'
+import { tutorial } from './cinemaScript.js'
+import { createCinema } from './cinema.js'
+import { createObservatory } from './observatory.js'
+import { createBlackHole } from './blackHole.js'
+import { createSolarLab } from './solarLab.js'
+import { createTerrain } from './terrain.js'
+import { createInterior } from './interior.js'
+import './horizons.css'
 import { createViewer } from './viewer.js'
 import { sky, flyThrough } from './sky.js'
 import { setSound, travel } from './sound.js'
-import { icon, intro, pad, details, about, moons, moonDetails } from './ui.js'
+import { icon, intro, details, about, moons } from './ui.js'
 import { layout } from './layout.js'
 import { createMap } from './map.js'
 import { createCompare } from './compare.js'
@@ -22,12 +31,14 @@ const viewer=createViewer($('#scene'),value=>{
   action('out').disabled=value<=.48
 })
 const initial=6
-let index=initial, tab='explore', sound=false, rotate=true, map, comparison
-let jump
-let tour=false, playing=false, elapsed=0, lastTime=0, animation, noticeTimer
-const stopDuration=18000
+let index=initial, tab='lab', sound=false, rotate=true, noticeTimer, returnTab='lab'
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-const segments=$$('.timeline i')
+const catalog=createCatalog($('.dock'),{onSelect:openBody})
+const screens={}
+const full=new Set(['terrain','solar','jump','blackhole','inside'])
+const landing=['earth','mercury','mars','venus','moon']
+let chapter=null, origin, showReturn=false
+const cinema=createCinema($('#cinema'),{onFrame:direct,onTakeover:()=>leaveFilm(true),onClose:()=>leaveFilm(false)})
 const drawer=$('#drawer'), modal=$('#modal')
 
 function toast(text){
@@ -48,13 +59,13 @@ function showMotion(el){
   el.getAnimations().forEach(a=>a.cancel())
   el.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:480,easing:'ease-out'})
 }
-function highlight(){
-  const carousel=$('.carousel')
-  const buttons=$$('.carousel button')
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
-  const selected=buttons[index]
-  const target=selected.offsetLeft+(selected.clientWidth-carousel.clientWidth)/2
-  carousel.scrollTo({left:target,behavior:reduce.matches?'instant':'smooth'})
+function highlight(){catalog.highlight(index)}
+function feature(id){
+  if(landing.includes(id))return ['terrain','Přistát','Rocket']
+  if(id==='sun')return ['solar','Snímky SDO','Sun']
+  if(id==='bennu')return ['jump','Odrazit se','Rocket']
+  if(['jupiter','uranus'].includes(id))return ['inside','Do nitra','CircleDot']
+  return ['compare','Porovnat','Columns2']
 }
 function select(next,direction=0){
   if(direction)travel(bodies[next].id)
@@ -70,99 +81,120 @@ function select(next,direction=0){
     showMotion($('#moons'))
     if(!reduce.matches)flyThrough($('#scene'),direction)
   }
-  if(tour){
-    elapsed=0
-    lastTime=performance.now()
-    $('.story').innerHTML=`<div class="eyebrow">Zastávka ${pad(index+1)} / 09 <i></i> ${body.type}</div>
-      <h2>${body.name}</h2><p>${body.tour}</p>`
-    showMotion($('.story'))
-    segments.forEach((s,i)=>s.style.transform='scaleX('+(i<index?1:0)+')')
-    action('back').disabled=index===0
-    updateAction('forward',index===8?'Dokončit prohlídku':'Další zastávka',index===8?'Check':'ChevronRight',21)
-    viewer.tour(0)
-  } else highlight()
+  const [,label,symbol]=feature(body.id)
+  action('feature').innerHTML=icon(symbol,17)+label
+  if(!cinema.isActive())highlight()
 }
-function step(n){
-  if(tour && index+n<0)return
-  if(tour && index+n>8)return stopTour(true)
-  select((index+n+bodies.length)%bodies.length,n)
-}
-function tick(t){
-  if(!playing)return
-  elapsed+=Math.max(0,Math.min(t-lastTime,200))
-  lastTime=t
-  const fraction=Math.min(elapsed/stopDuration,1)
-  segments[index].style.transform='scaleX('+fraction+')'
-  viewer.tour(fraction)
-  if(fraction>=1)step(1)
-  if(playing)animation=requestAnimationFrame(tick)
-}
-function playTour(on){
-  playing=on
-  lastTime=performance.now()
-  cancelAnimationFrame(animation)
-  updateAction('pause',on?'Pozastavit prohlídku':'Pokračovat v prohlídce',on?'Pause':'Play',18)
-  viewer.play(on)
-  if(on)animation=requestAnimationFrame(tick)
-}
-function startTour(){
-  tour=true
-  $('#explore').classList.add('in-tour')
-  $('.guided').hidden=false
-  select(0,-1)
-  playTour(true)
-  action('pause').focus({preventScroll:true})
-}
-function stopTour(completed=false){
-  playTour(false)
-  viewer.play(rotate)
-  viewer.tour(null)
-  tour=false
-  $('#explore').classList.remove('in-tour')
-  $('.guided').hidden=true
-  viewer.reset()
-  highlight()
-  if(completed)toast('Cesta od Slunce k Neptunu je za tebou.')
-  action('tour').focus({preventScroll:true})
-}
+function step(n){select(catalog.step(index,n),n)}
 function openBody(i){
+  if(!bodies[i])return
   openTab('explore')
-  select(i,i>=index?1:-1)
+  select(i,i===index?0:i>index?1:-1)
 }
-function openTab(next){
-  if(tour)stopTour()
-  if(next===tab)return
-  if(tab==='jump')jump.hide()
-  if(tab==='map')map.hide()
-  if(tab==='compare')comparison.hide()
+function navigate(id){openBody(indexOf(id))}
+function closeExperiment(){openTab(returnTab)}
+function init(name){
+  const mount=$('#'+name), opts={onExit:closeExperiment}
+  switch(name){
+    case 'map':return createMap(mount,{onSelect:navigate})
+    case 'compare':return createCompare(mount,{onSelect:openBody})
+    case 'observatory':return createObservatory(mount,{onSelect:navigate})
+    case 'jump':return createJump(mount,opts)
+    case 'solar':return createSolarLab(mount,opts)
+    case 'blackhole':return createBlackHole(mount,opts)
+    case 'terrain':return createTerrain(mount,{...opts,onJump:()=>openTab('jump')})
+    case 'inside':return createInterior(mount,opts)
+  }
+}
+function openTab(next,id,force=false){
+  if(next===tab&&!force)return
+  if(!full.has(tab))returnTab=tab
+  screens[tab]?.hide()
   $('#'+tab).hidden=true
   tab=next
-  $('#'+tab).hidden=false
-  $$('#head nav button').forEach(button=>{
+  const root=$('#'+tab)
+  root.hidden=false
+  $('#head').hidden=full.has(tab)
+  document.body.dataset.tab=tab
+  for(const button of $$('#head nav [data-tab]')){
     if(button.dataset.tab===tab)button.setAttribute('aria-current','page')
     else button.removeAttribute('aria-current')
-  })
-  document.body.dataset.tab=tab
+  }
   viewer.show(tab==='explore')
-  $('#head').hidden=tab==='jump'
-  if(tab==='jump'){
-    jump??=createJump($('#jump'),{onExit:()=>openTab('explore')})
-    jump.show()
-  } else if(tab==='map'){
-    map??=createMap($('#map'),{onSelect:id=>openBody(bodies.findIndex(body=>body.id===id))})
-    map.show()
-  } else if(tab==='compare'){
-    comparison??=createCompare($('#compare'),{onSelect:openBody})
-    comparison.show(index)
-  } else highlight()
+  if(tab==='explore')highlight()
+  else if(tab!=='lab'){
+    const screen=screens[tab]??=init(tab)
+    if(tab==='compare')screen.show(index)
+    else if(tab==='terrain'){
+      if(!root.querySelector('canvas').getContext('webgl2',{antialias:false,alpha:false})){
+        navigate(id||'mars')
+        toast('Přistání vyžaduje WebGL 2. Zobrazuji těleso v atlasu.')
+        return
+      }
+      screen.show(id||'mars',{phase:'sunset',skipLanding:cinema.isActive()||reduce.matches})
+    }
+    else if(tab==='inside')screen.show(id||'earth')
+    else screen.show()
+  }
 }
-function dialog(type,k){
-  if(tour&&playing)playTour(false)
+function launch(next,id){
+  if(next==='compare'||next==='observatory')openTab(next)
+  else openTab(next,id)
+}
+const route={world:'explore',surface:'terrain',stars:'observatory'}
+function direct(c,t){
+  if(c!==chapter){
+    chapter=c
+    const next=route[c.visual]||c.visual
+    document.body.classList.add('directed')
+    openTab(next,c.body,true)
+    if(next==='explore')select(indexOf(c.body))
+    if(next==='observatory'&&c.id==='a3')screens.observatory.eclipse()
+    if(next==='blackhole')$('#blackhole [data-bh=fall]').click()
+    if(next==='jump'&&c===tutorial.chapters[4])$('#jump [data-j=west]').click()
+    if(!reduce.matches)$('#'+tab).animate([{opacity:0},{opacity:1}],{duration:480})
+  }
+  if(tab==='explore')viewer.tour(t)
+  else if(tab==='map')screens.map.seek(Date.UTC(2026,0,1)+t*86400000*360)
+  else if(tab==='observatory')screens.observatory.seek?.(t)
+  else screens[tab]?.seek?.(t)
+}
+function inert(on){
+  for(const el of $$('#app>main,#head,#resume'))el.inert=on
+}
+function startFilm(mode){
+  origin={tab,index}
+  chapter=null
+  $('#resume').hidden=true
+  inert(true)
+  if(mode==='first')cinema.openEpisode('000')
+  else if(mode==='resume')cinema.resume()
+  else cinema.show()
+}
+function leaveFilm(take){
+  inert(false)
+  document.body.classList.remove('directed')
+  viewer.tour(null)
+  chapter=null
+  if(take){
+    showReturn=true
+    returnTab='lab'
+    if(full.has(tab))$('#'+tab+' [tabindex="-1"]')?.focus({preventScroll:true})
+  }else{
+    showReturn=false
+    const previous=full.has(origin.tab)?'lab':origin.tab
+    if(index!==origin.index)select(origin.index)
+    openTab(previous)
+  }
+  if(tab==='explore')highlight()
+  $('#resume').hidden=!showReturn
+}
+function dialog(type){
   const detail=type==='details'
   const panel=detail?drawer:modal
   const inner=panel.querySelector('div')
   panel.dataset.type=type
-  inner.innerHTML=detail?details(index):type==='about'?about():moonDetails(index,k)
+  inner.innerHTML=detail?details(index):about()
   panel.showModal()
   panel.scrollTop=0
   inner.scrollTop=0
@@ -200,9 +232,10 @@ function parameters(on){
   action('facts').setAttribute('aria-pressed',!on)
 }
 const commands={
-  home:()=>{openTab('explore');select(initial)},
-  tour:startTour,pause:()=>playTour(!playing),stop:()=>stopTour(),
-  prev:()=>step(-1),next:()=>step(1),back:()=>step(-1),forward:()=>step(1),
+  home:()=>openTab('lab'),cinema:()=>startFilm(),tour:()=>startFilm('first'),
+  resume:()=>startFilm('resume'),dismiss:()=>{$('#resume').hidden=true},
+  feature:()=>launch(feature(bodies[index].id)[0],bodies[index].id),
+  prev:()=>step(-1),next:()=>step(1),
   details:()=>dialog('details'),about:()=>dialog('about'),
   facts:()=>parameters(false),parameters:()=>parameters(true),
   close:()=>[drawer,modal].forEach(el=>el.close()),
@@ -211,31 +244,32 @@ const commands={
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('button')
-  if(!button||button.closest('#map,#compare'))return
-  const {action,tab:next,index:idx}=button.dataset
-  if(action?.startsWith('moon-'))return dialog('moon',Number(action.slice(5)))
+  if(!button||!button.closest('#head,#lab,#explore,#modal,#resume'))return
+  const {action,tab:next,index:idx,go,id}=button.dataset
+  if(go)launch(go,id)
   if(next)openTab(next)
-  if(idx!==undefined)select(+idx,+idx===index?0:+idx>index?1:-1)
-  if(commands[action])commands[action]()
+  if(idx!==undefined)openBody(+idx)
+  if(Object.hasOwn(commands,action))commands[action]()
 })
 document.addEventListener('keydown',e=>{
-  if(tab!=='explore'||drawer.open||modal.open||e.altKey||e.ctrlKey||e.metaKey)return
-  if(e.key==='Escape'&&tour)stopTour()
+  if(cinema.isActive()||$('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea'))return
+  if(e.key==='Escape'&&tab==='jump')return closeExperiment()
+  if(tab!=='explore')return
+  if(e.key==='/'){e.preventDefault();catalog.open()}
   if(e.key==='ArrowRight')step(1)
   if(e.key==='ArrowLeft')step(-1)
   if(e.key==='+'||e.key==='=')commands.in()
   if(e.key==='-')commands.out()
   if(e.key.toLowerCase()==='r')viewer.reset()
   if((e.key===' '||e.key.toLowerCase()==='p')&&!e.repeat){
-    if(e.key===' '&&e.target.closest('button:focus-visible')&&e.target!==action('pause'))return
+    if(e.key===' '&&e.target.closest('button:focus-visible'))return
     e.preventDefault()
-    if(tour)playTour(!playing)
-    else{
-      rotate=!rotate
-      viewer.play(rotate)
-      toast(rotate?'Rotace spuštěna':'Rotace pozastavena')
-    }
+    rotate=!rotate
+    viewer.play(rotate)
+    toast(rotate?'Rotace spuštěna':'Rotace pozastavena')
   }
 })
-window.addEventListener('resize',()=>{if(tab==='explore'&&!tour)highlight()})
+window.addEventListener('resize',()=>{if(tab==='explore'&&!cinema.isActive())highlight()})
+viewer.show(false)
 select(index)
+document.body.dataset.tab=tab

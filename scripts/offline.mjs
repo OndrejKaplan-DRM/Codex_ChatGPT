@@ -8,8 +8,8 @@ function data(file) {
   if(!type) throw new Error('Unrecognized file '+file)
   return 'data:'+type+';base64,'+readFileSync(file).toString('base64')
 }
-const locales=Object.fromEntries(['stills','thumbs','textures'].flatMap(dir=>
-  readdirSync(join('dist',dir)).filter(f=>f!=='moon.jpg').map(f=>{
+const locales=Object.fromEntries(['stills','thumbs','textures','solar','covers'].flatMap(dir=>
+  readdirSync(join('dist',dir)).map(f=>{
     const file=dir+'/'+f
     return [file,data(join('dist',file))]
   })))
@@ -28,8 +28,8 @@ html=html.replace('./orbit.svg',locales['orbit.svg'])
   .replace(/<script[^>]+src="[^"]+"><\/script>/,'')
   .replace(/<link rel="stylesheet"[^>]+>/,()=>'<style>'+css+'</style>')
   .replace('</body>',()=>'<script type="module">\nwindow.orbitaAssets='+JSON.stringify(locales)+';\n'+js+'\n</script>\n</body>')
-const licenses=['@fontsource-variable/manrope','@fontsource/ibm-plex-mono','lucide'].map(pkg=>
-  pkg+'\n'+load('node_modules/'+pkg+'/LICENSE')).join('\n')
+const licenses=['@fontsource-variable/manrope','@fontsource/ibm-plex-mono','lucide','three'].map(pkg=>
+  pkg+'\n'+load('node_modules/'+pkg+'/LICENSE')).join('\n')+'\n'+load('node_modules/astronomy-engine/esm/astronomy.js').split('*/')[0]+'*/'
 html=html.replace('</html>',()=> '<!--\n'+licenses.replaceAll('--','- -')+'-->\n</html>')
 writeFileSync('Orbita.html',html)
 console.log('Orbita.html · '+(Buffer.byteLength(html)/1048576).toFixed(1)+' MiB')

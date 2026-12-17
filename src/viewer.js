@@ -1,6 +1,6 @@
 import { asset } from './assets.js'
 import { glRenderer, initialAngles } from './renderer.js'
-import { bodies } from './bodies.js'
+import { worlds as bodies } from './worlds.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')

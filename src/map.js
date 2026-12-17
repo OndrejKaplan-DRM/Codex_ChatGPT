@@ -322,23 +322,37 @@ export function createMap(container, { onSelect }) {
       }
       ctx.lineTo(q.x, q.y)
     }
-    ctx.strokeStyle = active ? '#a4ddffb0' : '#b0c9ee4d'
-    ctx.lineWidth = active ? 1.3 : .9
+    ctx.strokeStyle = active ? '#a4ddff70' : '#b0c9ee38'
+    ctx.lineWidth = active ? 1.15 : .9
     ctx.stroke()
-    // A soft trailing segment distinguishes the direction of motion.
-    const trail = Math.round(path.length * .15)
-    const start = nearest + path.length - 1 - trail
-    const first = path[start % (path.length - 1)]
-    const glow = ctx.createLinearGradient(first.x, first.y, x, y)
-    glow.addColorStop(0, '#b9dbff00')
-    glow.addColorStop(1, active ? '#e2f5ff' : '#ddedff96')
-    ctx.strokeStyle = glow
-    ctx.beginPath()
-    for (let i = start; i <= start + trail; i++) {
-      const point = path[i % (path.length - 1)]
-      ctx.lineTo(point.x, point.y)
+    // Weight the arc itself, independent of camera tilt and projected curvature.
+    const count = path.length - 1
+    const trail = Math.round(count * .28)
+    const at = k => path[(nearest + count - k) % count]
+    ctx.lineCap = 'round'
+    for (let k = trail; k > 0; k--) {
+      const a = at(k), b = at(k-1)
+      const glow = (1 - (k-1)/trail) ** 2
+      ctx.strokeStyle = active ? '#c1f3ff' : '#a2d9ff'
+      ctx.globalAlpha = glow * (active ? 1 : .86)
+      ctx.lineWidth = .65 + glow * (active ? 3.1 : 1.6)
+      ctx.beginPath()
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(b.x, b.y)
+      ctx.stroke()
     }
-    ctx.stroke()
+    ctx.lineCap = 'butt'
+    ctx.globalAlpha = 1
+    if(active) {
+      const k = Math.round(count * .075)
+      const a=at(k+1), b=at(k)
+      ctx.save()
+      ctx.translate(b.x,b.y)
+      ctx.rotate(Math.atan2(b.y-a.y,b.x-a.x))
+      ctx.beginPath()
+      ctx.moveTo(-6,-5); ctx.lineTo(5,0); ctx.lineTo(-6,5)
+      ctx.lineWidth=2; ctx.stroke(); ctx.restore()
+    }
   }
 
   function setDate(ms) {
@@ -521,6 +535,7 @@ export function createMap(container, { onSelect }) {
       resize()
     },
     hide,
+    seek(ms) { setDate(ms) },
     destroy() {
       hide()
       observer.disconnect()

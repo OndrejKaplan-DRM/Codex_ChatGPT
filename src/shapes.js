@@ -17,11 +17,9 @@ function unpack([count, data]) {
 // Visual approximations only. Axial ratios loosely follow published dimensions.
 // The smaller impacts and worn relief are synthetic, not surveyed surface data.
 const rocks = {
-  phobos:  [.67,.83,.078, 17],
-  deimos:  [.69,.81,.053, 30],
   pallas:  [.78,.97,.023, 42],
-  halley:  [.51,.54,.116, 65],
-  '67p':   [.55,.65,.082, 79],
+  halley:  [.51,.54,.092, 65],
+  '67p':   [.71,.73,.079, 79],
 }
 export const irregularIds = [...new Set([...Object.keys(packedModels),...Object.keys(rocks)])]
 
@@ -29,15 +27,15 @@ function rockyShape(id) {
   const [ys,zs,rough,seed]=rocks[id]
   let r=seed
   const rand=()=>((r=Math.imul(r,1664525)+1013904223>>>0)/4294967296)
-  const craters=id==='phobos'?[[.06,.24,.969,.39]]:[]
-  const count=id==='pallas'?68:id==='deimos'?10:22
+  const craters=[]
+  const count=id==='pallas'?68:22
   for (let i=0;i<count;++i) {
     const y=rand()*2-1, r=Math.sqrt(1-y*y), a=rand()*Math.PI*2
     craters.push([r*Math.sin(a),y,r*Math.cos(a),.045+.15*rand()**3])
   }
   const waves = Array.from({length:10},(_,i)=>{
-    const f=3.1*1.63**i
-    return [rand()*f,rand()*f,-rand()*f,rand()*6.28,rough*.63**i]
+    const f=3.1*1.51**i
+    return [(rand()-.5)*2*f,(rand()-.5)*2*f,(rand()-.5)*2*f,rand()*6.28,rough*.63**i]
   })
   return (x,y,z)=>{
     let scale=1
@@ -50,7 +48,7 @@ function rockyShape(id) {
       const d=(2-2*(x*c[0]+y*c[1]+z*c[2]))/(c[3]*c[3])
       if (d<1.6) scale+=c[3]*(.088*Math.exp(-32*(d-.9)**2)-.43*Math.max(0,1-d)**2)
     }
-    const cut=id==='67p' ? 1-.62*Math.exp(-16*(x-.15)**2) : 1
+    const cut=id==='67p' ? 1-.45*Math.exp(-14*(x-.15)**2) : 1
     const bend=id==='67p' ? .24*Math.tanh(3.7*(x-.18)) : id==='halley' ? .1*Math.cos(4*x) : 0
     return [x*scale, y*scale*ys*cut+bend, z*scale*zs*cut]
   }

@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const files = ['mimas','haumea','makemake','vesta','eros','bennu','arrokoth']
+const files = ['phobos','deimos','mimas','haumea','makemake','vesta','eros','bennu','arrokoth']
 const out = {}
 for (const id of files) {
   const b = readFileSync(join(process.argv[2] || 'scratch/surfaces', id+'.glb'))
