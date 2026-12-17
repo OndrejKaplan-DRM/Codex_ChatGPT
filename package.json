@@ -6,7 +6,7 @@
     "start": "npm run dev",
     "dev": "vite --port 3000 --strictPort",
     "build": "vite build",
-    "test": "node tests/orbits.test.js",
+    "test": "node --test tests/*.test.js",
     "preview": "vite preview --port 3000 --strictPort",
     "offline": "npm run build && node scripts/offline.mjs",
     "test:browser": "node scripts/smoke.mjs"
@@ -14,11 +14,13 @@
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource/ibm-plex-mono": "^5.3.2",
-    "lucide": "^1.93.0"
+    "astronomy-engine": "^2.1.19",
+    "lucide": "^1.93.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "vite": "^8.4.4",
-    "playwright-core": "^1.66.0"
+    "playwright-core": "^1.66.0",
+    "vite": "^8.4.4"
   },
   "description": "Interaktivní 3D prohlídka Sluneční soustavy v češtině"
 }

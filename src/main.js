@@ -2,6 +2,7 @@ import '@fontsource-variable/manrope'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-ext-400.css'
 import './style.css'
+import { createJump } from './jump.js'
 import { bodies } from './bodies.js'
 import { createViewer } from './viewer.js'
 import { sky, flyThrough } from './sky.js'
@@ -22,6 +23,7 @@ const viewer=createViewer($('#scene'),value=>{
 })
 const initial=6
 let index=initial, tab='explore', sound=false, rotate=true, map, comparison
+let jump
 let tour=false, playing=false, elapsed=0, lastTime=0, animation, noticeTimer
 const stopDuration=18000
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -130,6 +132,7 @@ function openBody(i){
 function openTab(next){
   if(tour)stopTour()
   if(next===tab)return
+  if(tab==='jump')jump.hide()
   if(tab==='map')map.hide()
   if(tab==='compare')comparison.hide()
   $('#'+tab).hidden=true
@@ -141,7 +144,11 @@ function openTab(next){
   })
   document.body.dataset.tab=tab
   viewer.show(tab==='explore')
-  if(tab==='map'){
+  $('#head').hidden=tab==='jump'
+  if(tab==='jump'){
+    jump??=createJump($('#jump'),{onExit:()=>openTab('explore')})
+    jump.show()
+  } else if(tab==='map'){
     map??=createMap($('#map'),{onSelect:id=>openBody(bodies.findIndex(body=>body.id===id))})
     map.show()
   } else if(tab==='compare'){

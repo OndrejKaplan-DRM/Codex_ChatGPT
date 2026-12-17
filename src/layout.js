@@ -9,6 +9,7 @@ export function layout(){
     <nav aria-label="Hlavní navigace">
       <button data-tab="explore" aria-current="page">${icon('Compass',18)}Průzkum</button>
       <button data-tab="map">${icon('Orbit',19)}Mapa soustavy</button>
+      <button data-tab="jump">Skok na Bennu</button>
       <button data-tab="compare">${icon('Columns2',18)}Porovnání</button>
     </nav>
     <div class="tools">
@@ -60,6 +61,7 @@ export function layout(){
       <div class="drawer-inner"></div>
     </dialog>
   </main>
+  <div id="jump" hidden></div>
   <main id="map" hidden></main>
   <main id="compare" hidden></main>
   <dialog id="modal" aria-label="Informace">
