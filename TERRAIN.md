@@ -46,3 +46,9 @@ Pozemní výjevy vznikají procedurálně v [terrainLand.js](src/terrainLand.js)
 ## Opakovatelná kontrola
 
 Spusť `node tests/terrain.test.js`. Šest testů prověří všech 13 stanovišť včetně průchodů obzorem, směrů rána a večera, viditelnost Země ze dvou stran Měsíce, kontrolní vzorky JPL, skok na pěti tělesech i polední a noční polohu Slunce a Měsíce ze čtyř míst na Zemi. Poslední porovnání používá druhou výpočetní cestu téže knihovny, funkce Equator a Horizon. Tolerance je 0,005° v azimutu a 0,001° ve výšce.
+
+## Volitelné zaostření
+
+Tlačítko **Zaostřit** s ikonou clony přidá po vykreslení scény jemné rozostření. Z hloubkové textury počítáme vzdálenost podél optické osy kamery. Terén mezi 8 a 24 metry zůstane ostrý. Před tímto pásmem a za ním se pozvolna zvětšuje oblast vzorkování v obraze. Vzorky na druhé straně prudkých hran mají menší váhu. Obloha včetně Slunce, hvězd a měsíců se do efektu nezapočítává.
+
+Jedná se o výtvarnou simulaci hloubky ostrosti. Volba vzdáleností i síly rozostření je autorská. Ve výchozím stavu je efekt vypnutý a přídavný obrazový průchod se vynechá.

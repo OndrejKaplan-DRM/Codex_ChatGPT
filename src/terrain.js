@@ -1,4 +1,4 @@
-import { createElement, X, Play, Pause, Sun, Moon, Sunrise, Sunset, ArrowUpRight, Move, LocateFixed, Info, ArrowUp, Mountain, Rocket, Plus, Minus, RotateCcw } from 'lucide'
+import { createElement, X, Play, Pause, Sun, Moon, Sunrise, Sunset, ArrowUpRight, Move, LocateFixed, Aperture, Info, ArrowUp, Mountain, Rocket, Plus, Minus, RotateCcw } from 'lucide'
 import { stations, clamp, daylight, localSky, jump, RAD } from './terrainPhysics.js'
 import { terrainRenderer } from './terrainRender.js'
 import './terrain.css'
@@ -29,6 +29,7 @@ export function createTerrain(container,{onExit,onJump}={}){
         <p class="tr-utc"></p>
       </div>
       <div class="tr-row">
+        ${btn('focus',Aperture,'Zaostřit na střední vzdálenost','<span>Zaostřit</span>')}
         ${btn('info',Info,'Co pozoruji?')}
         ${btn('depart',Rocket,'Vzlétnout','<span>Vzlet</span>')}
         ${btn('exit',X,'Ukončit ihned')}
@@ -36,7 +37,7 @@ export function createTerrain(container,{onExit,onJump}={}){
     </div>
     <div class="tr-card" hidden>
       <b></b><p></p><p></p>
-      <p>Obzor je geometrický. Terén, barvy a jas jsou ilustrace. Polohy kotoučů jsou spočítané pro stanoviště. Zvětšení mění celé zorné pole.</p>
+      <p>Obzor je geometrický. Terén, barvy a jas jsou ilustrace. Polohy kotoučů jsou spočítané pro stanoviště. Zvětšení mění celé zorné pole. Volba Zaostřit zvýrazní terén 8 až 24 metrů před kamerou. Obloha zůstane ostrá.</p>
       ${onJump?btn('lab',ArrowUpRight,'Otevřít laboratoř skoku','Skok na Bennu'):''}
     </div>
     <div class="tr-sights"></div>
@@ -64,6 +65,11 @@ export function createTerrain(container,{onExit,onJump}={}){
   const line=$('input'), sights=$('.tr-sights'), card=$('.tr-card'), stick=$('.tr-stick')
   const keys=new Set(), abort=new AbortController()
   let engine,id,site,cycle,t,sky,phase,playing,raf,last,flight,air,track,zoom=1
+  let focused=false
+  function setFocus(value){
+    focused=value
+    button('focus').setAttribute('aria-pressed',String(value))
+  }
   let yaw=0,pitch=0,x=0,z=0,stride=0,sx=0,sz=0,drag=null,thumb=null
   function setPlay(b){
     playing=b
@@ -176,7 +182,7 @@ export function createTerrain(container,{onExit,onJump}={}){
         fly(null)
       }
     }
-    const fov=engine.draw(point,actualYaw,actualPitch,zoom,dt)
+    const fov=engine.draw(point,actualYaw,actualPitch,zoom,dt,focused)
     $('.tr-zoom output').textContent=num(zoom,zoom%1?1:0)+'×'
     $('.tr-jump output').textContent=rise?num(rise,2)+' m':num(stations[id].gravity,2)+' m/s²'
     $('.tr-hud span').textContent='AZ '+num((actualYaw/RAD%360+360)%360,0)+'°  ·  ALT '+num(actualPitch/RAD)+'°'
@@ -194,6 +200,7 @@ export function createTerrain(container,{onExit,onJump}={}){
     if(k==='skip')fly(null)
     if(k==='depart'){zoom=1;setPlay(false);card.hidden=true;fly('out')}
     if(k==='info')card.hidden=!card.hidden
+    if(k==='focus')setFocus(!focused)
     if(k==='jump')doJump()
     if(k==='reset')reset()
     if(k==='lab'){hide();onJump?.();return}
@@ -259,6 +266,7 @@ export function createTerrain(container,{onExit,onJump}={}){
     hide()
     root.hidden=false
     engine??=terrainRenderer(canvas)
+    setFocus(false)
     zoom=1
     const site=opts.site??0
     locate(body,site,opts.phase??'sunset',opts.skipLanding??matchMedia('(prefers-reduced-motion: reduce)').matches)

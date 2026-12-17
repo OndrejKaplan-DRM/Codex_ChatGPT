@@ -5,6 +5,7 @@ import { buildLand, makeRelief } from './terrainLand.js'
 import { RAD, clamp } from './terrainPhysics.js'
 import atmosphereShader from './terrainSky.glsl?raw'
 import groundShader from './terrainGround.glsl?raw'
+import focusShader from './terrainFocus.glsl?raw'
 
 const v=(...p)=>new T.Vector3(...p)
 const blend=(a,b,t)=>a.lerp(b,t)
@@ -151,10 +152,44 @@ export function terrainRenderer(canvas){
     cache=null
     dirty=true
   }
-  function draw(point,yaw,pitch,zoom,dt) {
+  // Allocate the extra color/depth pass only on explicit request.
+  let lens
+  function createLens(){
+    const buffer=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1)})
+    const params={
+      imageMap:{value:buffer.texture},depthMap:{value:buffer.depthTexture},
+      clip:{value:new T.Vector2(camera.near,camera.far)},
+      pixel:{value:new T.Vector2()},strength:{value:1}
+    }
+    const screen=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+      uniforms:params,depthWrite:false,depthTest:false,
+      vertexShader:'varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:focusShader
+    }))
+    screen.frustumCulled=false
+    const lensCamera=new T.OrthographicCamera(-1,1,1,-1,0,1)
+    return {
+      draw(){
+        const w=canvas.width,h=canvas.height
+        buffer.setSize(w,h)
+        params.pixel.value.set(1/w,1/h)
+        params.strength.value=clamp(h/885,.62,1.8)
+        renderer.setRenderTarget(buffer)
+        renderer.render(scene,camera)
+        renderer.setRenderTarget(null)
+        renderer.render(screen,lensCamera)
+      },
+      dispose(){
+        screen.geometry.dispose()
+        screen.material.dispose()
+        buffer.dispose()
+      }
+    }
+  }
+  function draw(point,yaw,pitch,zoom,dt,focus=false) {
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w||!h)return
-    const signature=[w,h,point.x,point.y,point.z,yaw,pitch,zoom].join('/')
+    const signature=[w,h,point.x,point.y,point.z,yaw,pitch,zoom,focus].join('/')
     if(!dirty&&signature===previous&&(low||!land.wet))return camera.getEffectiveFOV()
     previous=signature
     dirty=false
@@ -188,10 +223,17 @@ export function terrainRenderer(canvas){
       scene.overrideMaterial=null
     }
     uniforms.time.value=(clock+=dt)
-    renderer.render(scene,camera)
+    if(focus){
+      lens??=createLens()
+      lens.draw()
+    }else{
+      if(lens){lens.dispose();lens=null}
+      renderer.render(scene,camera)
+    }
     return camera.getEffectiveFOV()
   }
   function destroy(){
+    lens?.dispose()
     land?.dispose()
     for(const o of [sky,star]){o.geometry.dispose();o.material.dispose()}
     for(const m of Object.values(maps))m.dispose()

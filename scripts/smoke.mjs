@@ -175,7 +175,13 @@ try {
       await cmd('[data-bh=send]')
       assert.match(await page.innerText('.bh-comms'),/Bez spojení/)
     }
-    if(name==='terrain')await cmd('[data-t=jump]')
+    if(name==='terrain'){
+      await cmd('[data-t=focus]')
+      assert.equal(await page.getAttribute('[data-t=focus]','aria-pressed'),'true')
+      await cmd('[data-t=jump]')
+      await cmd('[data-t=focus]')
+      assert.equal(await page.getAttribute('[data-t=focus]','aria-pressed'),'false')
+    }
     await cmd(exit)
     await checkTab('lab')
   }

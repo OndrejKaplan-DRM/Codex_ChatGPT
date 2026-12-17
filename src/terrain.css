@@ -85,3 +85,14 @@
   .tr-sights{top:90px}
   .tr-zoom button{min-height:32px}
 }
+.terrain button[data-t=focus][aria-pressed=true]{background:#bee6ff;color:#081427}
+@media(min-width:621px) and (max-width:780px){
+  .tr-row [data-t=focus] span,.tr-row [data-t=depart] span{display:none}
+}
+@media(max-width:620px){
+  .tr-row [data-t=focus]{position:absolute;right:0;top:44px}
+  .tr-row [data-t=focus] span{display:inline;font-size:12px}
+}
+@media(max-height:520px) and (max-width:620px){
+  .tr-row [data-t=focus] span{display:none}
+}
