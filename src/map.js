@@ -535,6 +535,11 @@ export function createMap(container, { onSelect }) {
       resize()
     },
     hide,
+    guide(id) {
+      focused = planets.find(p=>p.body.id===id)
+      if(id)changeView(resetView(),false)
+      else redraw()
+    },
     seek(ms) { setDate(ms) },
     destroy() {
       hide()

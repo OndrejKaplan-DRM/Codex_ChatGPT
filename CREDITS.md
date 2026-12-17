@@ -16,4 +16,4 @@ Tento odstavec popisuje zděděné podklady z commitu fc20283. Nové zdroje, jej
 
 - Three.js je distribuován pod [licencí MIT](licenses/three.txt). Slouží pro renderování krajin.
 - Astronomy Engine od Dona Crosse je distribuován pod [licencí MIT](licenses/astronomy-engine.txt). Používáme jej pro oblohu, zatmění a výpočet směru k tělesům.
-- Texty výkladu jsou české autorské scénáře s [rozpisem pramenů](EPISODES.md). Mluvené slovo obstarává hlas dostupný v zařízení. Online hlas vyžaduje ruční volbu.
+- Texty výkladu jsou české autorské scénáře s [rozpisem pramenů](EPISODES.md). Mluvené slovo vzniklo lokálně s modelem [Kasandra](VOICE.md). Jako další volbu lze využít vlastní místní český hlas systému.

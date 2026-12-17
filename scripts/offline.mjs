@@ -2,13 +2,13 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { extname, join, relative, resolve } from 'node:path'
 
 const load = name => readFileSync(name,'utf8')
-const media = {'.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2'}
+const media = {'.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2'}
 function data(file) {
   const type=media[extname(file)]
   if(!type) throw new Error('Unrecognized file '+file)
   return 'data:'+type+';base64,'+readFileSync(file).toString('base64')
 }
-const locales=Object.fromEntries(['stills','thumbs','textures','solar','covers'].flatMap(dir=>
+const locales=Object.fromEntries(['stills','thumbs','textures','solar','covers','voice'].flatMap(dir=>
   readdirSync(join('dist',dir)).map(f=>{
     const file=dir+'/'+f
     return [file,data(join('dist',file))]

@@ -3,9 +3,10 @@ import {createElement, Orbit as OrbitLogo, ArrowLeft, ArrowRight, BookOpen, Chec
   Search, FastForward, SkipBack, SkipForward, ListMusic, RotateCcw, Volume2, VolumeX,
   ExternalLink, Clapperboard, ChevronRight, Film, MousePointer2 } from 'lucide'
 import {asset} from './assets.js'
+import {byId as bodies} from './worlds.js'
 import {episodes, sources} from './episodes.js'
 import {tutorial, timeline, clock, pad} from './cinemaScript.js'
-import {createVoice} from './cinemaVoice.js'
+import {createVoice,audioCues} from './cinemaVoice.js'
 import './cinema.css'
 
 const escape = s=>String(s??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]))
@@ -16,14 +17,28 @@ const button = (cmd,label,i,text='',cls='')=>
 const limit=(v,min,max)=>Math.min(max,Math.max(min,v))
 const storageKey='orbita.cinema.v1'
 const programme=[tutorial,...episodes]
+const family=()=>document.body.classList.contains('family')
+const visible=e=>!family()||e===tutorial||e?.audience==='Rodiny'
+function labelFor(c){
+  const name=bodies[c.body]?.name
+  switch(c.visual){
+    case 'inside':return name+' · schematický řez'
+    case 'jump':return 'Bennu · model na rovníku'
+    case 'surface':return name+' · ilustrační krajina'
+    case 'blackhole':return 'Sagittarius A* · model bez rotace'
+    case 'stars':return c.id==='a3'?'Burgos · 12. 8. 2026 · simulace':'Obloha · Hipparcos'
+    case 'map':return 'Dráhy planet · upravené vzdálenosti'
+    case 'solar':return 'SDO · 5. až 12. května 2024'
+    default:return name+' · 3D model'
+  }
+}
 const audience=['Všechny','Rodiny','Objevitelé','Znalci','Rozkoukané']
 const timeLabel = seconds=>Math.max(1,Math.round(seconds/60))+' min'
 const byId=id=>programme.find(item=>item.id===id)
 const lengths=new Map()
 function duration(episode) {
   if(!lengths.has(episode.id)){
-    const words=episode.chapters.reduce((sum,c)=>sum+c.speech.trim().split(/\s+/).length,0)
-    lengths.set(episode.id,words*60/125)
+    lengths.set(episode.id,timeline(episode,audioCues).total)
   }
   return lengths.get(episode.id)
 }
@@ -89,6 +104,7 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
         ${button('take','Převzít řízení',Hand,'Převzít řízení','cn-take')}
         ${button('close','Ukončit kino',X)}
       </header>
+      <span class="cn-location"></span>
       <div class="cn-subtitles">
         <p class="cn-subtitle"></p>
         <p class="cn-summary"></p>
@@ -151,6 +167,10 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
     $('.cn-library').hidden=false
     $('.cn-film').hidden=$('.cn-break').hidden=$('.cn-shade').hidden=true
     panel=''
+    if(family()){
+      filter=0
+      $('.cn-find input').value=query=''
+    }
     const recent=byId(saved.last)
     const savedChapter=recent?.chapters[saved.positions[saved.last]?.block]
     const tutorialName=saved.positions['000']?'Pokračovat v průvodci':'Spustit průvodce'
@@ -160,11 +180,11 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
         <div>
           <small>${icon(OrbitLogo,15)} Seznámení s Orbitou · ${timeLabel(duration(tutorial))}</small>
           <h2>První let</h2>
-          <p>${tutorial.blurb}</p>
+          <p>${tutorial.blurb}${family()?' Pro porovnání těles vypni v nabídce ? rodinný režim.':''}</p>
           ${button('tutorial',tutorialName,Play,tutorialName,'cn-primary')}
         </div>
       </div>
-      ${recent&&savedChapter&&recent!==tutorial?`<button type="button" class="cn-recent" data-cn="resume">
+      ${recent&&visible(recent)&&savedChapter&&recent!==tutorial?`<button type="button" class="cn-recent" data-cn="resume">
         ${icon(CirclePlay,29)}<span><small>Pokračovat · ${recent.id}</small><strong>${escape(recent.title)}</strong><span>${escape(savedChapter.title)}</span></span>${icon(ChevronRight)}
       </button>`:''}`
     updateLibrary()
@@ -174,11 +194,12 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
 
   function updateLibrary(){
     const normalized=searchKey(query.trim())
-    const matches=episodes.filter(item=>
+    const matches=episodes.filter(item=>visible(item)&&
       (filter===0||audience[filter]===item.audience||filter===4&&saved.positions[item.id]) &&
       searchKey([item.id,item.title,item.blurb,...item.chapters.map(c=>c.title)].join(' ')).includes(normalized))
     $$('.cn-filter button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===filter)))
-    $('.cn-index h2 span').textContent=matches.length===episodes.length?String(episodes.length):matches.length+' / '+episodes.length
+    const total=episodes.filter(visible).length
+    $('.cn-index h2 span').textContent=matches.length===total?String(total):matches.length+' / '+total
     $('.cn-episodes').innerHTML=matches.map(item=>{
       const bookmark=saved.positions[item.id]
       const progress=limit(Number(bookmark?.fraction)||0,0,1)
@@ -221,7 +242,7 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
 
   function start(id, fromBeginning=false){
     const next=byId(pad(id,3))
-    if(!next)return false
+    if(!next||!visible(next))return false
     openShell()
     stop()
     mark()
@@ -229,7 +250,7 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
     panel=''
     quiz=null
     film=next
-    track=timeline(film)
+    track=timeline(film,audioCues)
     const bookmark=fromBeginning?null:saved.positions[film.id]
     $('.cn-library').hidden=$('.cn-break').hidden=$('.cn-shade').hidden=true
     $('.cn-film').hidden=false
@@ -282,6 +303,7 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
     $('.cn-title small').textContent=pad(block+1)+' / '+pad(track.chapters.length)
     $('.cn-title strong').textContent=part.chapter.title
     $('.cn-summary').textContent=part.chapter.caption
+    $('.cn-location').textContent=labelFor(part.chapter)
     $$('.cn-scale i b').forEach((el,i)=>el.style.transform='scaleX('+(i<block?1:0)+')')
     $('.cn-source-btn').hidden=film===tutorial
     running=play
@@ -329,7 +351,7 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
       if(voice.busy){
         // Estimated visual progress is bounded by the current utterance.
         // On systems without word boundary events the voice still sets the pace.
-        elapsed=Math.min(line.end-.04,elapsed+dt*speed)
+        elapsed=Math.min(line.end-.04,voice.fraction===null?elapsed+dt*speed:line.start+line.duration*voice.fraction)
         if(now-spokenAt>(line.duration*2.7/speed+4)*1000){
           voice.timeout()
           elapsed=line.start
@@ -402,7 +424,8 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
     mode='finished'
     quiz=null
     $('.cn-film').hidden=true
-    const nextId=programme[(programme.indexOf(film)+1)%programme.length].id
+    const queue=programme.filter(visible)
+    const nextId=queue[(queue.indexOf(film)+1)%queue.length].id
     const next=byId(nextId)
     $('.cn-break section').innerHTML=`
       <small>${film===tutorial?'Průvodce dokončen':'Konec výpravy '+film.id}</small>
@@ -515,9 +538,7 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
         ${!refs.length?'<p>Tato pasáž je průvodním komentářem.</p>':''}
         <p>Odkazy vyžadují internet. Obraz scény je vizualizace.</p>`
     }else{
-      const localVoices=voice.available.filter(v=>v.localService)
-      const choices=localVoices.length?localVoices:voice.available
-      const remote=choices.length&&!localVoices.length
+      const choices=voice.available
       outlet.innerHTML=`
         <h3>Český výklad</h3>
         <p>${voice.enabled?'Čte '+escape(voice.status)+'.':escape(voice.status)}</p>
@@ -528,8 +549,7 @@ export function createCinema(container, {onFrame=()=>{},onTakeover=()=>{},onClos
               ${escape(v.name)}${v.localService?'':' · online'}</option>`).join('')}
           </select>
         </label>
-        ${remote?'<p>Výběrem online hlasu povolíš odesílání textu výkladu službě prohlížeče při tomto spuštění. Bez souhlasu zůstanou jen titulky.</p>':''}
-        ${!choices.length?'<p>Pro mluvený komentář nainstaluj český hlas v nastavení řeči zařízení a znovu otevři aplikaci. Některé prohlížeče hlasy systému nenabízejí.</p>':''}
+        <p>Kasandra · syntetický hlas. Česká data poskytl Ondřej Šimek pod <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Věty jsme vytvořili lokálně pomocí <a href="https://huggingface.co/rhasspy/piper-voices/blob/614fc090ceb399b07c52e6c9e4c8cc6523a44b9f/cs/cs_CZ/kasandra/medium/MODEL_CARD" target="_blank" rel="noopener">modelu Piper</a>. Výklad funguje offline.</p>
         <label class="cn-field"><span>Rychlost</span>
           <select class="cn-rate">${rates.map(v=>`<option value="${v}" ${v===speed?'selected':''}>${String(v).replace('.',',')}×</option>`).join('')}</select>
         </label>

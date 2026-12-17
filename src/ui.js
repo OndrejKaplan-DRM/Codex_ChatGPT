@@ -120,6 +120,8 @@ export function details(i){
 export function about(){
   return `<div class="eyebrow">Orbita <i></i> Průvodce</div>
     <h2>Jak objevovat</h2>
+    <button class="mode-choice" role="switch" aria-checked="${document.body.classList.contains('family')}" data-action="family"><span>Rodinný režim<small>30 rodinných výprav a jednodušší ovládání. Skryje porovnání, tabulky parametrů a pokročilá nastavení.</small></span><i></i></button>
+    <p>Začni v Laboratoři. V Kině najdeš průvodce i vyprávěné výpravy. Během výkladu můžeš kdykoliv převzít řízení tlačítkem nebo klávesou T. Tlačítko Zpět k výkladu naváže od přerušené věty.</p>
     <h3>Atlas</h3>
     <p>V katalogu najdeš ${bodies.length} těles. Hledej podle názvu nebo planety, kolem které měsíc obíhá. Hvězdičkou si uložíš vlastní výběr do tohoto prohlížeče.</p>
     <dl class="values">${rows([

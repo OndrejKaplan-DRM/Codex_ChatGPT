@@ -264,6 +264,10 @@ export function createJump(el,{onExit}){
   return {
     show(){active=true;goal=false;el.scrollTop=0;reset()},
     hide(){active=false;setPlaying(false);help.close()},
+    configure(direction,relative){
+      if(sign!==direction){sign=direction;recalc()}
+      if(ground!==relative){ground=relative;cache()}
+    },
     seek(t){if(playing)setPlaying(false);time=t*limit;paint()}
   }
 }

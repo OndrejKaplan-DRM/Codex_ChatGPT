@@ -3,3 +3,5 @@ Orbita.html text eol=lf linguist-generated=true -diff
 *.jpg binary
 *.webp binary
 *.png binary
+
+*.mp3 binary

@@ -21,7 +21,7 @@
 .lb-list{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,30px)}
 .lb-list button{position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,1.6vw,32px);height:clamp(154px,21vh,295px);border:var(--border);border-radius:23px;background:#0a101d;align-items:start;flex-direction:column;text-align:left;white-space:normal}
 .lb-list img,.lb-list button:after{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-2;transition:scale .7s ease}
-.lb-list [data-go=solar] img{width:110%;height:auto;left:8%;top:-23%}
+.lb-list [data-go=solar] img{filter:sepia(1) saturate(4.5) hue-rotate(-30deg) brightness(1.55);width:110%;height:auto;left:8%;top:-23%}
 .lb-list [data-go=inside] img{width:115%;height:auto;top:-23%;left:9%}
 .lb-list button:after{content:'';background:linear-gradient(180deg,#040b1850,transparent 34%,#060b15bc 69%,#060b15fa),linear-gradient(90deg,#03071177,transparent 64%);z-index:-1}
 .lb-list button>div{align-self:stretch;margin-bottom:auto}
@@ -108,3 +108,15 @@ body:has(#resume:not([hidden])):is([data-tab=lab],[data-tab=explore],[data-tab=m
 .directed #jump .j-meter{position:absolute;top:15vh;left:0;right:0}
 .directed .solar-lab,.directed .solar-lab .sl-body,.directed .observatory,.directed .observatory .ob-main{display:block;position:absolute;inset:0;height:100%;width:100%;padding:0}
 .directed .solar-lab .sl-view,.directed .observatory .ob-view{height:100%;width:100%;min-height:0}
+.mode-choice{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;white-space:normal;width:100%;border:var(--border);padding:14px;border-radius:16px;margin-bottom:18px}
+.mode-choice span{font-size:15px;font-weight:650}
+.mode-choice small{display:block;color:#bbcfe2;font-size:13px;font-weight:450;margin-top:3px}
+.mode-choice i{width:43px;flex:none;background:#354656;border-radius:18px;padding:3px}
+.mode-choice i:before{display:block;content:'';border-radius:50%;width:18px;height:18px;background:white;transition:transform .2s}
+.mode-choice[aria-checked=true] i:before{transform:translateX(19px)}
+.mode-choice[aria-checked=true] i{background:#2387b9}
+.family #head [data-action=about]{color:#a7e6ff;border-color:#82c3ff}
+.family :is(#head [data-tab=compare],#drawer .segments,.cat-order,.cn-filter,.om-speed,.om-date,.om-time>i,.j-form .j-switch,.j-panel .j-param:nth-child(3),.bh-switch){display:none}
+.family #head [data-tab=map] svg{display:none}
+.family #explore .actions:has([data-action=feature][hidden]) .secondary{flex:1}
+.family .mode-choice{background:#92d2ff11}

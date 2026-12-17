@@ -41,7 +41,7 @@
 }
 .cinema .cn-library {
   position:absolute;inset:0;overflow:auto;
-  background:radial-gradient(ellipse at 86% 20%,#1936593b 0,transparent 58%),#040912e8;
+  background:radial-gradient(ellipse at 86% 20%,#1936593b 0,transparent 58%),#040912;
   backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px)
 }
 .cinema .cn-shelf{width:min(1200px,100% - var(--cn-edge) * 2);margin:auto;padding:var(--cn-top) 0 calc(var(--cn-safe) + 32px)}
@@ -186,3 +186,71 @@
 .cinema .cn-recommend svg:last-child{margin-left:auto}
 .cinema .cn-actions{margin-top:26px;justify-content:space-between}
 .cinema .cn-actions time {font:13px var(--cn-mono);color:var(--cn-muted);margin-right:auto;white-space:nowrap}
+.cinema :is(.cn-card,.cn-recent,.cn-recommend,.cn-answers button,.cn-chapter,[data-cn=line]){white-space:normal;overflow-wrap:anywhere}
+.cinema .cn-content p a{display:inline;padding:0;border:0}
+.cinema .cn-quiet .cn-toolbar{opacity:0;pointer-events:none}
+.cinema .cn-meta small{letter-spacing:.035em}
+.cinema .cn-location{position:absolute;top:calc(var(--cn-top) + 60px);left:var(--cn-edge);font:12px var(--cn-mono);padding:6px 12px;color:#daedff;background:#060d19a8;border-radius:20px;pointer-events:none;transition:opacity .5s}
+.cinema .cn-quiet .cn-location{opacity:0}
+.cinema .cn-notice{display:inline-flex;align-items:center;font-size:13px;color:#b9cbdf;gap:6px}
+.cinema .cn-find input{min-width:0}
+@media(max-width:980px){
+  .cinema .cn-episodes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cinema .cn-recent{flex-basis:35%;padding:20px}
+  .cinema .cn-controls .cn-labelled span{display:none}
+  .cinema .cn-controls .cn-labelled{padding:0}
+}
+@media(max-width:660px){
+  .cinema{--cn-edge:16px;--cn-top:max(env(safe-area-inset-top),12px)}
+  .cinema .cn-episodes{grid-template-columns:1fr}
+  .cinema .cn-feature,.cinema .cn-index{flex-direction:column;align-items:stretch}
+  .cinema .cn-index{margin-top:22px;gap:12px}
+  .cinema .cn-find{width:100%}
+  .cinema .cn-recent{padding:14px;flex-direction:row;align-items:center;justify-content:start;gap:14px}
+  .cinema .cn-recent strong{font-size:17px;margin:2px 0}
+  .cinema .cn-recent svg:last-child{display:block;margin-left:auto}
+  .cinema .cn-hero>div{width:100%;padding:20px}
+  .cinema .cn-hero img{width:82%;left:55%;top:42%;opacity:.72}
+  .cinema .cn-hero p{width:72%}
+  .cinema .cn-heading{margin-bottom:15px}
+  .cinema .cn-heading h1{gap:7px}
+  .cinema .cn-audio-label{padding:0 12px;font-size:12px;gap:6px}
+  .cinema .cn-button{min-width:36px;height:39px}
+  .cinema .cn-toggle{width:44px;height:44px}
+  .cinema .cn-controls,.cinema .cn-line,.cinema .cn-actions{gap:3px}
+  .cinema .cn-controls{grid-template-columns:1fr auto 1fr}
+  .cinema .cn-location{top:calc(var(--cn-top) + 46px);font-size:10px}
+  .cinema .cn-foot{bottom:var(--cn-safe)}
+  .cinema .cn-speed{display:none}
+  .cinema .cn-title{gap:7px}
+  .cinema .cn-title strong{font-size:14px}
+  .cinema .cn-title time,.cinema .cn-title small{font-size:10px;letter-spacing:0}
+  .cinema .cn-subtitles{font-size:clamp(15px,4.2vw,18px);bottom:calc(109px + var(--cn-safe))}
+  .cinema .cn-quiet .cn-subtitles{bottom:calc(12px + var(--cn-safe))}
+  .cinema .cn-toolbar{gap:7px}
+  .cinema .cn-heading-film strong{font-size:14px}
+  .cinema .cn-heading-film small{font-size:10px;overflow:hidden;white-space:nowrap;letter-spacing:0}
+  .cinema .cn-take{padding:0 11px;font-size:12px;gap:6px}
+  .cinema .cn-panel{padding-inline:14px}
+  .cinema .cn-tabs{gap:3px}
+  .cinema .cn-tabs .cn-button{font-size:11px;padding:0 4px}
+  .cinema .cn-break section{padding:16px}
+  .cinema .cn-actions{flex-wrap:wrap;row-gap:12px}
+  .cinema .cn-actions .cn-button{font-size:12px;padding:0 11px;gap:5px}
+}
+@media(max-width:365px){
+  .cinema .cn-controls [data-cn=captions]{display:none}
+  .cinema .cn-controls .cn-button{min-width:33px}
+  .cinema .cn-line{gap:1px}
+  .cinema .cn-toolbar .cn-take{padding:0 8px}
+  .cinema .cn-heading h1 svg{display:none}
+}
+@media(max-height:500px){
+  .cinema{--cn-top:6px;--cn-safe:5px}
+  .cinema .cn-foot{bottom:3px}
+  .cinema .cn-title,.cinema .cn-location{display:none}
+  .cinema .cn-seek{height:20px}
+  .cinema .cn-subtitles{bottom:80px;font-size:15px}
+  .cinema .cn-quiet .cn-subtitles{bottom:14px}
+  .cinema .cn-tabs{margin-top:8px}
+}

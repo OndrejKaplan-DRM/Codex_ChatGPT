@@ -37,7 +37,10 @@ const catalog=createCatalog($('.dock'),{onSelect:openBody})
 const screens={}
 const full=new Set(['terrain','solar','jump','blackhole','inside'])
 const landing=['earth','mercury','mars','venus','moon']
-let chapter=null, origin, showReturn=false
+let chapter=null, origin
+let family=false
+try{family=localStorage.getItem('orbita.family')==='true'}catch{}
+document.body.classList.toggle('family',family)
 const cinema=createCinema($('#cinema'),{onFrame:direct,onTakeover:()=>leaveFilm(true),onClose:()=>leaveFilm(false)})
 const drawer=$('#drawer'), modal=$('#modal')
 
@@ -83,6 +86,7 @@ function select(next,direction=0){
   }
   const [,label,symbol]=feature(body.id)
   action('feature').innerHTML=icon(symbol,17)+label
+  action('feature').hidden=family && feature(body.id)[0]==='compare'
   if(!cinema.isActive())highlight()
 }
 function step(n){select(catalog.step(index,n),n)}
@@ -150,11 +154,17 @@ function direct(c,t){
     openTab(next,c.body,true)
     if(next==='explore')select(indexOf(c.body))
     if(next==='observatory'&&c.id==='a3')screens.observatory.eclipse()
-    if(next==='blackhole')$('#blackhole [data-bh=fall]').click()
-    if(next==='jump'&&c===tutorial.chapters[4])$('#jump [data-j=west]').click()
+    if(next==='blackhole')screens.blackhole.guide()
+    if(next==='map')screens.map.guide(c.body)
+    if(next==='jump'&&c===tutorial.chapters[4])screens.jump.configure(-1,true)
     if(!reduce.matches)$('#'+tab).animate([{opacity:0},{opacity:1}],{duration:480})
   }
   if(tab==='explore')viewer.tour(t)
+  else if(tab==='jump'&&c.id==='a5'){
+    const second=t>=.5
+    screens.jump.configure(second?-1:1,t<.69)
+    screens.jump.seek(second?(t-.5)*2:t*2)
+  }
   else if(tab==='map')screens.map.seek(Date.UTC(2026,0,1)+t*86400000*360)
   else if(tab==='observatory')screens.observatory.seek?.(t)
   else screens[tab]?.seek?.(t)
@@ -177,17 +187,16 @@ function leaveFilm(take){
   viewer.tour(null)
   chapter=null
   if(take){
-    showReturn=true
     returnTab='lab'
     if(full.has(tab))$('#'+tab+' [tabindex="-1"]')?.focus({preventScroll:true})
   }else{
-    showReturn=false
     const previous=full.has(origin.tab)?'lab':origin.tab
     if(index!==origin.index)select(origin.index)
     openTab(previous)
   }
+  if(tab==='map')screens.map.guide(null)
   if(tab==='explore')highlight()
-  $('#resume').hidden=!showReturn
+  $('#resume').hidden=!take
 }
 function dialog(type){
   const detail=type==='details'
@@ -231,7 +240,17 @@ function parameters(on){
   action('parameters').setAttribute('aria-pressed',on)
   action('facts').setAttribute('aria-pressed',!on)
 }
+function toggleFamily(){
+  family=!family
+  document.body.classList.toggle('family',family)
+  try{localStorage.setItem('orbita.family',String(family))}catch{}
+  action('family').setAttribute('aria-checked',String(family))
+  action('feature').hidden=family&&feature(bodies[index].id)[0]==='compare'
+  if(family&&tab==='compare')openTab('explore')
+  $('#resume').hidden=true
+}
 const commands={
+  family:toggleFamily,
   home:()=>openTab('lab'),cinema:()=>startFilm(),tour:()=>startFilm('first'),
   resume:()=>startFilm('resume'),dismiss:()=>{$('#resume').hidden=true},
   feature:()=>launch(feature(bodies[index].id)[0],bodies[index].id),

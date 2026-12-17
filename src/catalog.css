@@ -81,3 +81,5 @@
   .cat-launch{min-width:33px;padding:0 4px}
   .dock .carousel button{min-width:57px}
 }
+.cat-find .cat-order{align-self:stretch}
+@media(max-width:760px){.dock .carousel button{min-width:max(58px,calc((100% - 6px)/4))}}

@@ -285,5 +285,12 @@ export function createBlackHole(container,{onExit=()=>{}}={}){
     root.remove()
   }
   set('receipt','Po vyslání se pád pozastaví. Pokus můžeš opakovat.')
-  return {show,hide,seek,destroy}
+  function guide(){
+    disk=true
+    turned=hover=false
+    zoom=1
+    yaw=pitch=0
+    seek(0)
+  }
+  return {show,hide,seek,guide,destroy}
 }

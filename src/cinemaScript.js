@@ -62,10 +62,10 @@ export function cues(text) {
   return lines
 }
 
-export function timeline(episode) {
+export function timeline(episode,split=cues) {
   let total=0
   const chapters=episode.chapters.map(chapter=>{
-    const lines=cues(chapter.speech)
+    const lines=split(chapter.speech)
     const length=lines.at(-1).end
     const start=total
     total+=length

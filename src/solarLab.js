@@ -100,7 +100,7 @@ export function createSolarLab(container, {onExit} = {}) {
   const dayBtns = [...root.querySelectorAll('[data-day]')]
   const selected = ['Ic','171']
   let day = 4, split = .5, zoom = 1, cx = 0, cy = 0, locked = false
-  let pair, sequence = 0, timer, loading, animation, playing = false
+  let pendingDay, pair, sequence = 0, timer, loading, animation, playing = false
   const cache = new Map(), pointers = new Map()
   const ref = () => .455*Math.min(view.clientWidth, view.clientHeight)
   function plot() {
@@ -200,6 +200,7 @@ export function createSolarLab(container, {onExit} = {}) {
     if (root.hidden) return
     clearTimeout(timer)
     clearTimeout(loading)
+    pendingDay=next
     const request = ++sequence
     const frame = days[next]
     loading = setTimeout(()=>{status.hidden=false; status.textContent='Načítám snímky…'},180)
@@ -207,6 +208,7 @@ export function createSolarLab(container, {onExit} = {}) {
       const images = await Promise.all(selected.map(ch=>load(frame,ch)))
       if (request !== sequence) return
       clearTimeout(loading)
+      pendingDay=undefined
       status.hidden = true
       day = next
       pair = images
@@ -222,6 +224,7 @@ export function createSolarLab(container, {onExit} = {}) {
       if (request !== sequence) return
       clearTimeout(loading)
       play(false)
+      pendingDay=undefined
       pair = null
       ctx.clearRect(0,0,canvas.width,canvas.height)
       status.hidden = false
@@ -353,6 +356,15 @@ export function createSolarLab(container, {onExit} = {}) {
   const resize = new ResizeObserver(plot)
   function show() {
     if (!root.hidden) return
+    if(root.closest('[inert]')){
+      selected[0]='Ic'
+      selected[1]='171'
+      day=0
+      zoom=1
+      cx=cy=0
+      split=.5
+      locked=false
+    }
     root.hidden = false
     root.focus({preventScroll:true})
     resize.observe(view)
@@ -377,7 +389,7 @@ export function createSolarLab(container, {onExit} = {}) {
   function seek(progress) {
     const i = Math.round(clamp(progress,0,1)*(days.length-1))
     if (root.hidden) day = i
-    else if (day!==i) {play(false);refresh(i)}
+    else if ((pendingDay??day)!==i) {play(false);refresh(i)}
   }
   return {show,hide,seek,destroy(){hide();root.remove()}}
 }

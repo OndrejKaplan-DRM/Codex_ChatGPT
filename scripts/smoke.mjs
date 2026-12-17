@@ -14,6 +14,22 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/us
 try {
   const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'})
   const errors=[]
+  // Detect media that started playing and actually advanced in the browser.
+  const listen=()=>{
+    window.spoken=[]
+    const Original=window.Audio
+    window.Audio=class extends Original{
+      constructor(...args){
+        super(...args)
+        this.addEventListener('timeupdate',()=>{
+          if(this.currentTime>.12&&!this.paused&&!window.spoken.includes(this.currentSrc))
+            window.spoken.push(this.currentSrc)
+        })
+      }
+    }
+  }
+  if(url)await page.addInitScript(listen)
+  else await page.evaluate(listen)
   page.on('pageerror',m=>{console.error(m.message);errors.push(m.message)})
   page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')errors.push(r.url().slice(0,100))})
   page.setDefaultTimeout(18000)
@@ -38,6 +54,21 @@ try {
   assert.equal(await result(),'Návrat')
   await cmd('[data-j=goal]')
   assert.equal(await result(),'Kam dopadneš?')
+  const setRange=(selector,value)=>page.locator(selector).evaluate((el,n)=>{
+    el.value=n
+    el.dispatchEvent(new Event('input',{bubbles:true}))
+  },value)
+  // Reference settings are generated independently of the UI for all five beacons.
+  const goal=Number((await page.innerText('.j-result p')).match(/[0-9]+/)[0])
+  await cmd('[data-j=west]')
+  await setRange('[data-j=speed]',{45:12.5,60:14.2,90:16.5,110:25.3,140:18.8}[goal])
+  await cmd('[data-j=launch]')
+  await page.waitForFunction(()=>document.querySelector('.j-result p').textContent.startsWith('Zásah!'))
+  await cmd('[data-j=lab]')
+  await setRange('[data-j=speed]',3.8)
+  await setRange('[data-j=angle]',0)
+  await setRange('[data-j=height]',15)
+  assert.equal(await result(),'Oběžná dráha')
   await cmd('[data-j=exit]')
   await tab('explore')
   await title('Saturn')
@@ -80,6 +111,10 @@ try {
   assert.equal(await page.locator('#scene').evaluate(el=>el.classList.contains('magnified')),false)
   await tab('lab')
   await click('tour')
+  await page.waitForFunction(()=>window.spoken.length>=2)
+  if(!url)assert.equal(await page.evaluate(()=>window.spoken.every(s=>s.startsWith('data:audio/mpeg'))),true)
+  console.log('Audio clock advanced across two Czech clips')
+  await page.mouse.move(600,680)
   await cmd('[data-cn=toggle]')
   for(let i=0;i<4;i++)await cmd('[data-cn=next]')
   await checkTab('jump')
@@ -94,9 +129,26 @@ try {
   await checkTab('terrain')
   await page.keyboard.press('Escape')
   await checkTab('lab')
+  await click('about')
+  await click('family')
+  await page.keyboard.press('Escape')
+  await click('cinema')
+  assert.equal(await page.locator('.cn-card').count(),30)
+  await page.setViewportSize({width:390,height:844})
+  await cmd('[data-cn=tutorial]')
+  await cmd('[data-cn=prev]')
+  await cmd('[data-cn=next]')
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({width:1280,height:800})
+  await click('about')
+  await click('family')
+  await page.keyboard.press('Escape')
   await click('cinema')
   assert.equal(await page.locator('.cn-card').count(),100)
+  await page.evaluate(()=>window.spoken=[])
   await cmd('.cn-card[data-id="100"]')
+  await page.waitForFunction(()=>window.spoken.length>0)
+  await page.mouse.move(640,750)
   await cmd('.cn-foot [data-cn=sources]')
   await page.waitForSelector('.cn-content a')
   await page.keyboard.press('Escape')
@@ -106,8 +158,23 @@ try {
   for(const [name,exit] of [['solar','[data-sol=exit]'],['inside','.ct-exit'],['blackhole','[data-bh=exit]'],['terrain','[data-t=exit]']]){
     await cmd('[data-go='+name+']')
     await checkTab(name)
-    if(name==='solar')await cmd('[data-sol=switch]')
-    if(name==='blackhole')await cmd('[data-bh=send]')
+    if(name==='solar'){
+      await cmd('[data-sol=switch]')
+      await cmd('[data-day="7"]')
+      await page.waitForSelector('[data-day="7"][aria-pressed=true]')
+      await page.waitForFunction(()=>document.querySelector('.sl-view canvas').width>100)
+    }
+    if(name==='blackhole'){
+      await setRange('.bh-lab input',.565)
+      await cmd('[data-bh=send]')
+      assert.match(await page.innerText('.bh-comms'),/Zásah!/)
+      await cmd('[data-bh=hover]')
+      await cmd('[data-bh=send]')
+      assert.match(await page.innerText('.bh-comms'),/16,2/)
+      await setRange('.bh-lab input',.7)
+      await cmd('[data-bh=send]')
+      assert.match(await page.innerText('.bh-comms'),/Bez spojení/)
+    }
     if(name==='terrain')await cmd('[data-t=jump]')
     await cmd(exit)
     await checkTab('lab')

@@ -1,6 +1,6 @@
 # Kino • výpravy 001–100
 
-První let (000) je samostatný návod k ovládání. Po něm má Kino 30 výprav pro rodiny, 40 pro objevitele a 30 pro znalce. Všechny mají český přepis. Přehrávač žádá prohlížeč o český hlas, přednostně místní. Hlas, výslovnost ani skutečnou délku čtení nelze zaručit. Bez vhodného hlasu běží titulky.
+První let (000) je samostatný návod k ovládání. Po něm má Kino 30 výprav pro rodiny, 40 pro objevitele a 30 pro znalce. Všechny mají český přepis. Výchozí [syntetická vypravěčka Kasandra](VOICE.md) je včetně všech klipů uložena přímo v aplikaci. V nastavení přehrávání lze zvolit další místní český hlas nebo jen titulky.
 
 ## Jak se skládá příběh
 
@@ -8,7 +8,7 @@ Deset námětů v [storiesRoutes.js](src/storiesRoutes.js) má po deseti různý
 
 [Program](src/episodes.js) zachovává počáteční a závěrečnou scénu patřící k otázce. Pro osm dalších planetárních zastávek vybírá z předem daných dvojic. Mezi ně vkládá tři odbočky. Scéna rezervovaná pro závěr se v témže díle už jinde nepoužije. Všech 13 kapitol se liší. Každá výprava tematicky navštíví Slunce i všech osm planet, někdy přes konkrétní měsíc. Základních scén je 44. V různých výpravách se jejich texty často opakují doslova. Náměty a otázky jsou autorské, sady scén vybírá kód. Za běhu se žádný nový výklad nevytváří.
 
-Průnik měříme počtem společných identifikátorů scén děleným třinácti. Průměr přes 4 950 dvojic výprav je **31,56 %**. Jednotlivé dvojice mají od nuly do deseti shodných scén. Není zaručena stejná třetina témat v každém díle. Při základních 125 slovech za minutu a minimální délce titulku 1,45 sekundy vychází od **10:31 do 11:00** bez závěrečné otázky, pauz a zásahů diváka. Kvíz má počáteční odpočet 20 sekund. Tyto údaje popisují časovou osu titulků.
+Průnik měříme počtem společných identifikátorů scén děleným třinácti. Průměr přes 4 950 dvojic výprav je **31,56 %**. Jednotlivé dvojice mají od nuly do deseti shodných scén. Není zaručena stejná třetina témat v každém díle. Základní kontrola textu při 125 slovech za minutu vychází od **10:31 do 11:00**. Časová osa přehrávače používá délky MP3 z ffprobe, po úpravě výchozího tempa vychází výpravy na **11:00 až 11:39** bez závěrečné otázky, pauz a zásahů diváka. Kvíz má počáteční odpočet 20 sekund. Skutečné trvání závisí i na zvoleném hlasu a prohlížeči.
 
 ## Jak ověřit konkrétní tvrzení
 
