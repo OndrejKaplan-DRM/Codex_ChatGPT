@@ -2,6 +2,10 @@
 
 Interaktivní průzkum Sluneční soustavy v češtině. Obsahuje Slunce, osm planet a krátké medailony sedmi vybraných měsíců. Simulace běží na zařízení. Připojení k internetu potřebují pouze externí odkazy a první instalace vývojových nástrojů.
 
+## Pro děti od 3 do 7 let
+
+**[Stáhnout dětskou hru Sluneční soustava](https://github.com/OndrejKaplan-DRM/Codex_ChatGPT/raw/refs/heads/main/Slunecni-soustava.html)** a otevřít v prohlížeči. Hra má vlastní obrázkovou mapu, zastavitelný model oběhů, hádanky a pexeso. Vše běží bez instalace a připojení. [Návod, zdroje a testy dětské hry](deti/README.md)
+
 ## Spuštění bez instalace
 
 1. **[Stáhni soubor Orbita.html](https://github.com/OndrejKaplan-DRM/Codex_ChatGPT/raw/refs/heads/main/Orbita.html)** (přibližně 18 MB).

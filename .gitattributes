@@ -1,5 +1,11 @@
 * text=auto
 Orbita.html text eol=lf linguist-generated=true -diff
+Slunecni-soustava.html text eol=lf linguist-generated=true -diff
+deti/*.woff binary
+deti/*.js text eol=lf
+deti/*.css text eol=lf
+deti/index.html text eol=lf
+deti/OFL.txt text eol=lf
 *.jpg binary
 *.webp binary
 *.png binary
